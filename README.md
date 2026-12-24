@@ -113,3 +113,7 @@ ruff check .
 pytest
 ADP_PG_TEST_DSN=postgresql://adp:adp-local-only@127.0.0.1:55432/adp pytest   # with PostgreSQL
 ```
+
+## License
+
+[MIT](LICENSE). The dunnhumby dataset used for calibration is not included and keeps its own terms.
