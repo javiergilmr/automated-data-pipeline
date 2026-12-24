@@ -7,6 +7,15 @@ that stays correct when those sources misbehave. It demonstrates **full load, in
 backfill, recovery and idempotency**, and proves each one by reconciling the warehouse against
 the generator's ground truth. No real data is used.
 
+## Demonstration
+
+[![Demonstration report: records out of place after each event, and the delivery board](docs/images/demo.png)](docs/demo/index.html)
+
+[docs/demo/index.html](docs/demo/index.html) is an interactive report of a real run with all six
+sources, written for non-developers: what broke, how many records were wrong at each moment, and
+how each problem was recovered. Download it and open it in a browser (GitHub shows only its
+source), or build your own with `adp demo --open`.
+
 ```mermaid
 flowchart LR
     W["Deterministic world<br/>(seed + day)"]

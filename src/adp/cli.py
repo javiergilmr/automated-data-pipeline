@@ -6,6 +6,7 @@ import argparse
 import os
 import shutil
 import sys
+import webbrowser
 from pathlib import Path
 
 from .api import local_api, make_server
@@ -60,7 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("reconcile", help="compare the warehouse with the ground truth")
     commands.add_parser("status", help="show delivery and load status")
     commands.add_parser("reset", help="delete the workspace")
-    commands.add_parser("demo", help="run the end-to-end walkthrough in <workspace>/demo")
+    demo = commands.add_parser("demo", help="run the end-to-end walkthrough in <workspace>/demo")
+    demo.add_argument("--report", type=Path, help="where to write the HTML report")
+    demo.add_argument("--open", action="store_true", help="open the report in the browser")
     return parser
 
 
@@ -90,7 +93,9 @@ def run(args: argparse.Namespace) -> int:
 
     config = load_config(args.config)
     if args.command == "demo":
-        run_demo(config, Workspace(workspace.root / "demo"), dsn)
+        report = run_demo(config, Workspace(workspace.root / "demo"), dsn, report=args.report)
+        if args.open:
+            webbrowser.open(report.resolve().as_uri())
         return 0
 
     generator = Generator(config, workspace, dsn)

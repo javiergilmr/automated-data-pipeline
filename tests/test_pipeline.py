@@ -132,3 +132,15 @@ def test_api_client_retries_transient_failures(make_env):
         assert env.pipe.load_api(url) > 0
         assert env.pipe.load_api(url) == 0
         assert fetch_page(url, 0, limit=10)["has_more"]
+
+
+def test_corrected_sales_stay_on_the_day_they_were_sold(make_env):
+    env = make_env()
+    env.gen.full_load(30)
+    env.load()
+    assert env.scalar("SELECT count(*) FROM silver.sales WHERE _version > 1") > 0
+    # The transaction id embeds the business day: T<day>-<number>.
+    assert env.scalar(
+        "SELECT count(*) FROM silver.sales WHERE CAST(sold_at AS DATE) <> "
+        "DATE '2025-01-01' + CAST(substr(transaction_id, 2, 5) AS INTEGER)") == 0
+    assert env.scalar("SELECT max(sales_date) <= DATE '2025-01-31' FROM gold.daily_sales")

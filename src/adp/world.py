@@ -225,6 +225,7 @@ class World:
             for line in range(1, _pick(rng, self.profile["basket_size"]) + 1):
                 sale = self._sale_line(rng, tx, line, store, customer,
                                        rng.choice(product_ids), products, payment)
+                sale["sold_at"] = stamp  # business date; corrections keep it
                 total += sale["net_amount"]
                 records.append(Record(arrival, "sales", "I", 1, stamp, sale))
                 records += self._correction(rng, day, sale)

@@ -87,7 +87,7 @@ class Pipeline:
             """)
         self.con.execute("""
             CREATE OR REPLACE VIEW gold.daily_sales AS
-            SELECT CAST(_event_time AS DATE) AS sales_date, store_id,
+            SELECT CAST(sold_at AS DATE) AS sales_date, store_id,
                    count(DISTINCT transaction_id) AS transactions,
                    sum(quantity) AS units, sum(net_amount) AS net_sales
             FROM silver.sales GROUP BY ALL
