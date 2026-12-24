@@ -34,7 +34,7 @@ client retries with exponential backoff. PostgreSQL captures every insert, updat
 | `bronze.records` | Every version of every record, unique on entity, key and version |
 | `silver.<entity>` | Latest version per key, deleted keys removed |
 | `silver.customers_history`, `silver.products_history` | Slowly changing dimension (type 2) views |
-| `gold.daily_sales` | Transactions, units and net sales per day and store |
+| `gold.daily_sales` | Transactions, units and net sales per store and day of sale |
 | `meta.deliveries` | Audit of loaded, duplicate and rejected deliveries |
 | `meta.watermarks` | API cursor and PostgreSQL change id |
 | `meta.schema_fields` | First delivery and schema version of every field |

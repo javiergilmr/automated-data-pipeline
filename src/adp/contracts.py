@@ -15,7 +15,7 @@ SCHEMAS: dict[str, dict[str, str]] = {
         "transaction_id": "VARCHAR", "line_no": "INTEGER", "store_id": "VARCHAR",
         "customer_id": "VARCHAR", "product_id": "VARCHAR", "quantity": "INTEGER",
         "unit_price": "DECIMAL(10,2)", "discount": "DECIMAL(10,2)",
-        "net_amount": "DECIMAL(12,2)", "payment_method": "VARCHAR",
+        "net_amount": "DECIMAL(12,2)", "payment_method": "VARCHAR", "sold_at": "TIMESTAMP",
     },
     "customers": {
         "customer_id": "VARCHAR", "full_name": "VARCHAR", "email": "VARCHAR",
