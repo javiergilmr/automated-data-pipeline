@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: adp
+          POSTGRES_PASSWORD: adp-ci-only
+          POSTGRES_DB: adp
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U adp" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      ADP_PG_TEST_DSN: postgresql://adp:adp-ci-only@localhost:5432/adp
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: End-to-end demo with all six sources
+        run: ADP_PG_DSN="$ADP_PG_TEST_DSN" adp demo
