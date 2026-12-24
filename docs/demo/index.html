@@ -42,69 +42,123 @@ button.toggle[aria-pressed=true]{background:var(--blue);border-color:var(--blue)
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:7px 10px;border-radius:8px;
 font-size:.85rem;max-width:280px;white-space:pre-line;display:none;z-index:9}
 details{margin-top:12px}summary{cursor:pointer;color:var(--ink2);font-size:.9rem}
+.lang{display:flex;justify-content:flex-end}.lang .toggle{margin:0 0 12px 6px}
 footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
-<h1>Data from six systems arrives broken. The warehouse still ends up exact.</h1>
-<p>A retailer's ERP, point of sale, CRM, flat files, web API and order database feed one warehouse.
-This page is the record of an automated test run: deliveries were damaged, the load was killed and data
-was deleted, and after each recovery every record was checked against what the sources really held.
-All data is synthetic.</p>
+<div class="lang" role="group" aria-label="Language / Idioma">
+<button class="toggle" data-lang="es" lang="es">Español</button>
+<button class="toggle" data-lang="en" lang="en">English</button></div>
+<h1 data-i18n="title"></h1>
+<p data-i18n="intro"></p>
 <div class="tiles" id="tiles"></div>
 
 <section>
-<h2>Records out of place after each event</h2>
-<p>Missing, outdated or extra records compared with the sources. A bar means the warehouse was wrong at
-that moment; no bar means it was exact. Point at a step for detail.</p>
+<h2 data-i18n="stepsTitle"></h2>
+<p data-i18n="stepsText"></p>
 <div class="scroll"><div style="min-width:760px" id="steps"></div></div>
-<details><summary>View as table</summary><table id="stepTable"></table></details>
+<details><summary data-i18n="asTable"></summary><table id="stepTable"></table></details>
 </section>
 
 <section>
-<h2>Delivery board</h2>
-<p>Each square is one batch sent by a file-based system. Damaged batches were refused as a whole, never
-half-loaded, and accepted once sent again.</p>
+<h2 data-i18n="boardTitle"></h2>
+<p data-i18n="boardText"></p>
 <div class="scroll"><table class="board" id="board"></table></div>
 <div class="legend">
-<span><i class="cell ok">&#10003;</i>Loaded first time</span>
-<span><i class="cell dup">2&#215;</i>Sent twice, loaded once</span>
-<span><i class="cell fix">&#8635;</i>Rejected, then redelivered</span></div>
+<span><i class="cell ok">&#10003;</i><span data-i18n="legendOk"></span></span>
+<span><i class="cell dup">2&#215;</i><span data-i18n="legendDup"></span></span>
+<span><i class="cell fix">&#8635;</i><span data-i18n="legendFix"></span></span></div>
 </section>
 
 <section>
-<h2>Losing a week of sales, and getting it back</h2>
-<p>Daily net sales as the business would see them in a report. Switch between the two states.</p>
-<button class="toggle" data-k="lost" aria-pressed="false">After the data loss</button>
-<button class="toggle" data-k="restored" aria-pressed="true">After backfill</button>
+<h2 data-i18n="salesTitle"></h2>
+<p data-i18n="salesText"></p>
+<button class="toggle" data-k="lost" aria-pressed="false" data-i18n="lost"></button>
+<button class="toggle" data-k="restored" aria-pressed="true" data-i18n="restored"></button>
 <div class="scroll"><div style="min-width:640px" id="sales"></div></div>
-<details><summary>View as table</summary><div class="scroll" style="max-height:320px"><table id="salesTable"></table></div></details>
+<details><summary data-i18n="asTable"></summary><div class="scroll" style="max-height:320px"><table id="salesTable"></table></div></details>
 </section>
 
 <section>
-<h2>History is kept, not overwritten</h2>
+<h2 data-i18n="histTitle"></h2>
 <p id="histIntro"></p>
 <div class="scroll"><table id="history"></table></div>
 </section>
 
 <section>
-<h2>Source systems changed their format mid-stream</h2>
-<p>These fields appeared or were renamed during the run. Loading continued without manual changes to the data.</p>
+<h2 data-i18n="fieldsTitle"></h2>
+<p data-i18n="fieldsText"></p>
 <ul id="fields"></ul>
 </section>
 
 <section>
-<h2>Final check, record by record</h2>
+<h2 data-i18n="reconTitle"></h2>
 <div class="scroll"><table id="recon"></table></div>
 </section>
 <footer id="foot"></footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
-const D = {"through": "2025-03-09", "postgres": true, "steps": [{"title": "Full load", "event": "76,093 rows of history loaded", "wrong": 0}, {"title": "Broken deliveries", "event": "3 batches rejected, 3 duplicates skipped", "wrong": 1324}, {"title": "Redelivery", "event": "Rejected batches sent again and loaded", "wrong": 0}, {"title": "Crash mid-load", "event": "Process stopped; the open transaction rolled back", "wrong": 2690}, {"title": "Rerun", "event": "Same command run again", "wrong": 0}, {"title": "Full replay", "event": "48 deliveries reprocessed, 0 new rows", "wrong": 0}, {"title": "Data loss", "event": "7,893 sales lines deleted on purpose", "wrong": 7870}, {"title": "Backfill", "event": "Source re-exported the lost week", "wrong": 0}], "deliveries": [{"source": "crm", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "crm", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "crm", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 1, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 6}, {"source": "crm", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": "corrupted file (checksum mismatch): customers.csv", "rows": 6}, {"source": "crm", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "csv", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": "missing file: coupon_redemptions.csv; missing file: coupon_redemptions.csv", "rows": 5}, {"source": "csv", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 2}, {"source": "csv", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "csv", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 6}, {"source": "csv", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 8}, {"source": "csv", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "erp", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "erp", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 3}, {"source": "erp", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 1, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 1, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 5}, {"source": "erp", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 6}, {"source": "pos", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 1031}, {"source": "pos", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 1117}, {"source": "pos", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 1388}, {"source": "pos", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 1274}, {"source": "pos", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 1322}, {"source": "pos", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": "missing file: sales_part2.jsonl", "rows": 1323}, {"source": "pos", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 904}, {"source": "pos", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 1131}, {"source": "pos", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 1088}, {"source": "pos", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 1137}, {"source": "pos", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 1, "problem": null, "rows": 2343}], "sales": {"lost": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}], "restored": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-01", "value": 2877.22}, {"date": "2025-02-02", "value": 2962.6}, {"date": "2025-02-03", "value": 3255.48}, {"date": "2025-02-04", "value": 3168.11}, {"date": "2025-02-05", "value": 2389.53}, {"date": "2025-02-06", "value": 2921.1}, {"date": "2025-02-07", "value": 2839.04}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}]}, "history": [{"customer_id": "C0000079", "segment": "family", "city": "Riverton", "valid_from": "2025-01-01 00:56:35", "valid_to": "2025-01-18 10:03:43"}, {"customer_id": "C0000079", "segment": "family", "city": "Eastfield", "valid_from": "2025-01-18 10:03:43", "valid_to": "2025-01-30 20:26:10"}, {"customer_id": "C0000079", "segment": "family", "city": "Lakeside", "valid_from": "2025-01-30 20:26:10", "valid_to": null}], "fields": [{"entity": "customers", "field": "marketing_opt_in"}, {"entity": "customers", "field": "postal_code"}, {"entity": "products", "field": "unit_of_measure"}, {"entity": "sales", "field": "payment_method"}], "reconciliation": [{"entity": "products", "expected": 1486, "actual": 1486, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "stores", "expected": 12, "actual": 12, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "sales", "expected": 77748, "actual": 77748, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "customers", "expected": 922, "actual": 922, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "coupon_redemptions", "expected": 417, "actual": 417, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "loyalty_events", "expected": 8096, "actual": 8096, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "online_orders", "expected": 975, "actual": 975, "missing": 0, "unexpected": 0, "stale": 0}]};
+const D = {"through": "2025-03-09", "postgres": true, "steps": [{"key": "full", "wrong": 0, "rows": 76093}, {"key": "broken", "wrong": 1324, "batches": 3, "duplicates": 3}, {"key": "redelivery", "wrong": 0}, {"key": "crash", "wrong": 2690}, {"key": "rerun", "wrong": 0}, {"key": "replay", "wrong": 0, "deliveries": 48}, {"key": "loss", "wrong": 7870, "lines": 7893}, {"key": "backfill", "wrong": 0}], "deliveries": [{"source": "crm", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "crm", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "crm", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 1, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 6}, {"source": "crm", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": "corrupted file (checksum mismatch): customers.csv", "rows": 6}, {"source": "crm", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "csv", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": "missing file: coupon_redemptions.csv; missing file: coupon_redemptions.csv", "rows": 5}, {"source": "csv", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 2}, {"source": "csv", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "csv", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 6}, {"source": "csv", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 8}, {"source": "csv", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "erp", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "erp", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 3}, {"source": "erp", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 1, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 1, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 5}, {"source": "erp", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 6}, {"source": "pos", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 1031}, {"source": "pos", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 1117}, {"source": "pos", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 1388}, {"source": "pos", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 1274}, {"source": "pos", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 1322}, {"source": "pos", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": "missing file: sales_part2.jsonl", "rows": 1323}, {"source": "pos", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 904}, {"source": "pos", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 1131}, {"source": "pos", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 1088}, {"source": "pos", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 1137}, {"source": "pos", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 1, "problem": null, "rows": 2343}], "sales": {"lost": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}], "restored": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-01", "value": 2877.22}, {"date": "2025-02-02", "value": 2962.6}, {"date": "2025-02-03", "value": 3255.48}, {"date": "2025-02-04", "value": 3168.11}, {"date": "2025-02-05", "value": 2389.53}, {"date": "2025-02-06", "value": 2921.1}, {"date": "2025-02-07", "value": 2839.04}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}]}, "history": [{"customer_id": "C0000079", "segment": "family", "city": "Riverton", "valid_from": "2025-01-01 00:56:35", "valid_to": "2025-01-18 10:03:43"}, {"customer_id": "C0000079", "segment": "family", "city": "Eastfield", "valid_from": "2025-01-18 10:03:43", "valid_to": "2025-01-30 20:26:10"}, {"customer_id": "C0000079", "segment": "family", "city": "Lakeside", "valid_from": "2025-01-30 20:26:10", "valid_to": null}], "fields": [{"entity": "customers", "field": "marketing_opt_in"}, {"entity": "customers", "field": "postal_code"}, {"entity": "products", "field": "unit_of_measure"}, {"entity": "sales", "field": "payment_method"}], "reconciliation": [{"entity": "products", "expected": 1486, "actual": 1486, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "stores", "expected": 12, "actual": 12, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "sales", "expected": 77748, "actual": 77748, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "customers", "expected": 922, "actual": 922, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "coupon_redemptions", "expected": 417, "actual": 417, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "loyalty_events", "expected": 8096, "actual": 8096, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "online_orders", "expected": 975, "actual": 975, "missing": 0, "unexpected": 0, "stale": 0}]};
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("en-US");
+const I18N = {
+en: {locale: "en-US", page: "Automated Data Pipeline: live demonstration",
+ title: "Data from six systems arrives broken. The warehouse still ends up exact.",
+ intro: "A retailer's ERP, point of sale, CRM, flat files, web API and order database feed one warehouse. This page is the record of an automated test run: deliveries were damaged, the load was killed and data was deleted, and after each recovery every record was checked against what the sources really held. All data is synthetic.",
+ tiles: ["records checked one by one", "wrong at the end of the run", "damaged batches refused and recovered", "duplicate batches ignored"],
+ stepsTitle: "Records out of place after each event",
+ stepsText: "Missing, outdated or extra records compared with the sources. A bar means the warehouse was wrong at that moment; no bar means it was exact. Point at a step for detail.",
+ asTable: "View as table", exact: "exact", wrongLabel: "Records out of place", stepHead: ["Step", "What happened", "Out of place"],
+ steps: {full: ["Full load", "{rows} rows of history loaded"], broken: ["Broken deliveries", "{batches} batches rejected, {duplicates} duplicates skipped"],
+  redelivery: ["Redelivery", "Rejected batches sent again and loaded"], crash: ["Crash mid-load", "Process stopped; the open transaction rolled back"],
+  rerun: ["Rerun", "Same command run again"], replay: ["Full replay", "{deliveries} deliveries reprocessed, 0 new rows"],
+  loss: ["Data loss", "{lines} sales lines deleted on purpose"], backfill: ["Backfill", "Source re-exported the lost week"]},
+ boardTitle: "Delivery board", boardText: "Each square is one batch sent by a file-based system. Damaged batches were refused as a whole, never half-loaded, and accepted once sent again.",
+ boardHead: "Source / delivery", to: " to ", sources: {erp: "ERP", pos: "Point of sale", crm: "CRM", csv: "CSV files"},
+ legendOk: "Loaded first time", legendDup: "Sent twice, loaded once", legendFix: "Rejected, then redelivered",
+ rejected: "Rejected ({why}), then redelivered", newRows: "{n} new rows", problems: {},
+ salesTitle: "Losing a week of sales, and getting it back", salesText: "Daily net sales as the business would see them in a report. Switch between the two states.",
+ lost: "After the data loss", restored: "After backfill", salesLabel: "Net sales", salesHead: ["Date", "Net sales"],
+ histTitle: "History is kept, not overwritten",
+ histIntro: "When a customer moves or changes segment, the previous value stays on record with its dates. Example from this run: customer {id}.",
+ histHead: ["Segment", "City", "Valid from", "Valid until"], current: "Current", segments: {},
+ fieldsTitle: "Source systems changed their format mid-stream", fieldsText: "These fields appeared or were renamed during the run. Loading continued without manual changes to the data.",
+ reconTitle: "Final check, record by record", reconHead: ["Data", "In the sources", "In the warehouse", "Missing", "Extra", "Outdated"],
+ entities: {products: "Products", stores: "Stores", sales: "Sales lines", customers: "Customers", coupon_redemptions: "Coupon redemptions", loyalty_events: "Loyalty events", online_orders: "Online orders"},
+ foot: "Synthetic data through {through}. {count} source systems in this run. Generated by \"adp demo\".", six: "Six", five: "Five"},
+es: {locale: "es-ES", page: "Pipeline de datos automatizado: demostración",
+ title: "Los datos de seis sistemas llegan rotos. El almacén de datos termina exacto.",
+ intro: "El ERP, el punto de venta, el CRM, los ficheros, la API web y la base de pedidos de un comercio alimentan un único almacén de datos. Esta página recoge una prueba automatizada: se dañaron entregas, se interrumpió la carga y se borraron datos, y tras cada recuperación se comprobó cada registro contra lo que realmente había en los sistemas de origen. Todos los datos son sintéticos.",
+ tiles: ["registros comprobados uno a uno", "erróneos al final de la prueba", "lotes dañados rechazados y recuperados", "lotes duplicados ignorados"],
+ stepsTitle: "Registros incorrectos después de cada suceso",
+ stepsText: "Registros que faltan, sobran o están desactualizados respecto a los sistemas de origen. Una barra indica que el almacén estaba mal en ese momento; sin barra, estaba exacto. Señala un paso para ver el detalle.",
+ asTable: "Ver como tabla", exact: "exacto", wrongLabel: "Registros incorrectos", stepHead: ["Paso", "Qué ocurrió", "Incorrectos"],
+ steps: {full: ["Carga completa", "{rows} filas de historial cargadas"], broken: ["Entregas dañadas", "{batches} lotes rechazados, {duplicates} duplicados omitidos"],
+  redelivery: ["Reenvío correcto", "Los lotes rechazados se enviaron de nuevo y se cargaron"], crash: ["Caída a media carga", "El proceso se detuvo; la transacción abierta se deshizo"],
+  rerun: ["Segundo intento", "Se ejecutó de nuevo el mismo comando"], replay: ["Reproceso total", "{deliveries} entregas reprocesadas, 0 filas nuevas"],
+  loss: ["Pérdida de datos", "{lines} líneas de venta borradas a propósito"], backfill: ["Recarga histórica", "El origen volvió a exportar la semana perdida"]},
+ boardTitle: "Panel de entregas", boardText: "Cada casilla es un lote enviado por un sistema que entrega ficheros. Los lotes dañados se rechazaron enteros, nunca a medias, y se aceptaron al enviarse de nuevo.",
+ boardHead: "Origen / entrega", to: " a ", sources: {erp: "ERP", pos: "Punto de venta", crm: "CRM", csv: "Ficheros CSV"},
+ legendOk: "Cargado a la primera", legendDup: "Enviado dos veces, cargado una", legendFix: "Rechazado y reenviado",
+ rejected: "Rechazado ({why}) y reenviado", newRows: "{n} filas nuevas",
+ problems: {"missing file": "falta un fichero", "corrupted file (checksum mismatch)": "fichero corrupto, la suma de control no coincide", "row count mismatch": "no coincide el número de filas"},
+ salesTitle: "Perder una semana de ventas y recuperarla", salesText: "Ventas netas diarias tal como las vería el negocio en un informe. Cambia entre los dos estados.",
+ lost: "Tras la pérdida de datos", restored: "Tras la recarga", salesLabel: "Ventas netas", salesHead: ["Fecha", "Ventas netas"],
+ histTitle: "El historial se conserva, no se sobrescribe",
+ histIntro: "Cuando un cliente se muda o cambia de segmento, el valor anterior queda registrado con sus fechas. Ejemplo de esta prueba: cliente {id}.",
+ histHead: ["Segmento", "Ciudad", "Válido desde", "Válido hasta"], current: "Actual",
+ segments: {value: "ahorro", family: "familiar", premium: "premium", occasional: "ocasional"},
+ fieldsTitle: "Los sistemas de origen cambiaron su formato sobre la marcha", fieldsText: "Estos campos aparecieron o cambiaron de nombre durante la prueba. La carga continuó sin modificar los datos a mano.",
+ reconTitle: "Comprobación final, registro a registro", reconHead: ["Datos", "En los orígenes", "En el almacén", "Faltan", "Sobran", "Desactualizados"],
+ entities: {products: "Productos", stores: "Tiendas", sales: "Líneas de venta", customers: "Clientes", coupon_redemptions: "Cupones canjeados", loyalty_events: "Eventos de fidelización", online_orders: "Pedidos en línea"},
+ foot: "Datos sintéticos hasta el {through}. {count} sistemas de origen en esta prueba. Generado con \"adp demo\".", six: "Seis", five: "Cinco"}
+};
+let lang = "en", T = I18N.en, salesKey = "restored";
+const fmt = n => n.toLocaleString(T.locale, {useGrouping: "always"});
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) =>
+  typeof values[k] === "number" ? fmt(values[k]) : values[k]);
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, attrs = {}, text) {
   const n = ["svg","g","rect","line","path","text","circle"].includes(tag)
@@ -135,61 +189,65 @@ const records = D.reconciliation.reduce((s, r) => s + r.expected, 0);
 const wrong = D.reconciliation.reduce((s, r) => s + r.missing + r.unexpected + r.stale, 0);
 const faulty = D.deliveries.filter(d => d.problem).length;
 const dups = D.deliveries.reduce((s, d) => s + d.duplicates, 0);
-for (const [value, label] of [[fmt(records), "records checked one by one"], [fmt(wrong), "wrong at the end of the run"],
-    [fmt(faulty), "damaged batches refused and recovered"], [fmt(dups), "duplicate batches ignored"]]) {
-  const tile = el("div", {class: "tile"}); tile.append(el("b", {}, value), el("span", {}, label)); $("tiles").append(tile);
+function tiles() {
+  $("tiles").replaceChildren();
+  [records, wrong, faulty, dups].forEach((value, i) => {
+    const tile = el("div", {class: "tile"}); tile.append(el("b", {}, fmt(value)), el("span", {}, T.tiles[i])); $("tiles").append(tile);
+  });
 }
 
-(function steps() {
+function steps() {
   const W = 1000, H = 270, base = 200, col = W / D.steps.length;
   const max = Math.max(1, ...D.steps.map(s => s.wrong));
-  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Records out of place after each step"});
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.stepsTitle});
   svg.append(el("line", {x1: 0, x2: W, y1: base, y2: base, stroke: "var(--grid)"}));
   D.steps.forEach((s, i) => {
     const x = i * col + col / 2, h = s.wrong ? Math.max(4, s.wrong / max * 165) : 0, g = el("g");
     g.append(el("rect", {x: i * col, y: 0, width: col, height: H, fill: "transparent"}));
     if (h) g.append(el("path", {fill: "var(--bad)",
       d: `M${x-12} ${base}v${-(h-4)}q0 -4 4 -4h16q4 0 4 4v${h-4}z`}));
-    g.append(el("text", {x, y: base - h - 8, "text-anchor": "middle", class: "val"}, s.wrong ? fmt(s.wrong) : "\u2713 exact"));
-    const words = s.title.split(" "), cut = Math.ceil(words.length / 2);
+    g.append(el("text", {x, y: base - h - 8, "text-anchor": "middle", class: "val"}, s.wrong ? fmt(s.wrong) : "\u2713 " + T.exact));
+    const [title, event] = T.steps[s.key], words = title.split(" "), cut = Math.ceil(words.length / 2);
     [words.slice(0, cut), words.slice(cut)].forEach((line, j) =>
       g.append(el("text", {x, y: base + 22 + j * 16, "text-anchor": "middle"}, line.join(" "))));
-    tip(g, () => `${i + 1}. ${s.title}\n${s.event}\nRecords out of place: ${fmt(s.wrong)}`);
+    tip(g, () => `${i + 1}. ${title}\n${fill(event, s)}\n${T.wrongLabel}: ${fmt(s.wrong)}`);
     svg.append(g);
   });
-  $("steps").append(svg);
-  table($("stepTable"), ["Step", "What happened", "Out of place"],
-    D.steps.map(s => [s.title, s.event, fmt(s.wrong)]), [2]);
-})();
+  $("steps").replaceChildren(svg);
+  table($("stepTable"), T.stepHead,
+    D.steps.map(s => [T.steps[s.key][0], fill(T.steps[s.key][1], s), fmt(s.wrong)]), [2]);
+}
 
-(function board() {
-  const names = {erp: "ERP", pos: "Point of sale", crm: "CRM", csv: "CSV files"};
+function board() {
+  const names = T.sources;
+  $("board").replaceChildren();
   const periods = [...new Set(D.deliveries.map(d => d.first + "|" + d.last))].sort();
-  const short = p => { const [a, b] = p.split("|"); return a === b ? a.slice(5) : `${a.slice(5)} to ${b.slice(5)}`; };
-  const head = el("tr"); head.append(el("th", {}, "Source / delivery"), ...periods.map(p => el("th", {}, short(p))));
+  const short = p => { const [a, b] = p.split("|"); return a === b ? a.slice(5) : `${a.slice(5)}${T.to}${b.slice(5)}`; };
+  const head = el("tr"); head.append(el("th", {}, T.boardHead), ...periods.map(p => el("th", {}, short(p))));
   $("board").append(head);
   for (const [source, name] of Object.entries(names)) {
     const tr = el("tr"); tr.append(el("th", {}, name));
     for (const p of periods) {
       const d = D.deliveries.find(x => x.source === source && x.first + "|" + x.last === p), td = el("td");
       if (d) {
-        const [cls, mark, text] = d.problem ? ["fix", "\u21bb", "Rejected (" + d.problem + "), then redelivered"]
-          : d.duplicates ? ["dup", "2\u00d7", "Sent twice, loaded once"] : ["ok", "\u2713", "Loaded first time"];
+        const why = d.problem && d.problem.replace(/^[^:;]+/, p => T.problems[p] ?? p);
+        const [cls, mark, text] = d.problem ? ["fix", "\u21bb", fill(T.rejected, {why})]
+          : d.duplicates ? ["dup", "2\u00d7", T.legendDup] : ["ok", "\u2713", T.legendOk];
         const b = el("button", {class: "cell " + cls, "aria-label": `${name} ${short(p)}: ${text}`}, mark);
-        tip(b, () => `${name}, ${short(p)}\n${text}\n${fmt(d.rows)} new rows`); td.append(b);
+        tip(b, () => `${name}, ${short(p)}\n${text}\n${fill(T.newRows, {n: d.rows})}`); td.append(b);
       }
       tr.append(td);
     }
     $("board").append(tr);
   }
-})();
+}
 
 function sales(key) {
   const full = D.sales.restored, byDate = new Map(D.sales[key].map(r => [r.date, r.value]));
   const rows = full.map(r => ({date: r.date, value: byDate.get(r.date) ?? 0}));
   const W = 1000, H = 260, L = 56, B = 230, max = Math.max(...full.map(r => r.value)) * 1.08;
   const x = i => L + i * (W - L - 8) / Math.max(1, rows.length - 1), y = v => B - v / max * 210;
-  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Daily net sales"});
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.salesLabel});
   for (let i = 0; i <= 4; i++) { const v = max * i / 4;
     svg.append(el("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}),
       el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, fmt(Math.round(v / 100) * 100))); }
@@ -208,29 +266,47 @@ function sales(key) {
       for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
   });
   hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); });
-  tip(hit, () => `${rows[at].date}\nNet sales: ${fmt(Math.round(rows[at].value))}`);
+  tip(hit, () => `${rows[at].date}\n${T.salesLabel}: ${fmt(Math.round(rows[at].value))}`);
   svg.append(cross, dot, hit);
   $("sales").replaceChildren(svg);
-  table($("salesTable"), ["Date", "Net sales"], rows.map(r => [r.date, fmt(Math.round(r.value))]), [1]);
+  table($("salesTable"), T.salesHead, rows.map(r => [r.date, fmt(Math.round(r.value))]), [1]);
 }
-document.querySelectorAll("button.toggle").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("button.toggle").forEach(o => o.setAttribute("aria-pressed", o === b));
-  sales(b.dataset.k);
-}));
-sales("restored");
+function details() {
+  $("histIntro").textContent = fill(T.histIntro, {id: D.history[0].customer_id});
+  table($("history"), T.histHead, D.history.map(h => [T.segments[h.segment] ?? h.segment, h.city,
+    h.valid_from.slice(0, 10), h.valid_to ? h.valid_to.slice(0, 10) : T.current]));
+  $("fields").replaceChildren(...D.fields.map(f => el("li", {}, `${T.entities[f.entity]}: ${f.field}`)));
+  table($("recon"), T.reconHead,
+    D.reconciliation.map(r => [T.entities[r.entity], ...["expected","actual","missing","unexpected","stale"].map(k => fmt(r[k]))]),
+    [1, 2, 3, 4, 5]);
+  $("foot").textContent = fill(T.foot, {through: D.through, count: D.postgres ? T.six : T.five});
+}
 
-$("histIntro").textContent = `When a customer moves or changes segment, the previous value stays on record with its dates. ` +
-  `Example from this run: customer ${D.history[0].customer_id}.`;
-table($("history"), ["Segment", "City", "Valid from", "Valid until"],
-  D.history.map(h => [h.segment, h.city, h.valid_from.slice(0, 10), h.valid_to ? h.valid_to.slice(0, 10) : "Current"]));
-for (const f of D.fields) $("fields").append(el("li", {}, `${f.entity}: ${f.field}`));
-const label = {products: "Products", stores: "Stores", sales: "Sales lines", customers: "Customers",
-  coupon_redemptions: "Coupon redemptions", loyalty_events: "Loyalty events", online_orders: "Online orders"};
-table($("recon"), ["Data", "In the sources", "In the warehouse", "Missing", "Extra", "Outdated"],
-  D.reconciliation.map(r => [label[r.entity], ...["expected","actual","missing","unexpected","stale"].map(k => fmt(r[k]))]),
-  [1, 2, 3, 4, 5]);
-$("foot").textContent = `Synthetic data through ${D.through}. ${D.postgres ? "Six" : "Five"} source systems in this run. ` +
-  `Generated by "adp demo".`;
+function render(next) {
+  lang = next; T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = T.page;
+  document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = T[n.dataset.i18n]);
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  tiles(); steps(); board(); sales(salesKey); details();
+}
+
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  salesKey = b.dataset.k;
+  document.querySelectorAll("[data-k]").forEach(o => o.setAttribute("aria-pressed", o === b));
+  sales(salesKey);
+}));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+  try { localStorage.setItem("lang", b.dataset.lang); } catch {}
+  const url = new URL(location.href); url.searchParams.set("lang", b.dataset.lang);
+  history.replaceState(null, "", url);
+  render(b.dataset.lang);
+}));
+
+// A link with ?lang= wins, then the visitor's last choice, then the browser language.
+let saved; try { saved = localStorage.getItem("lang"); } catch {}
+const wanted = new URLSearchParams(location.search).get("lang") || saved || navigator.language.slice(0, 2);
+render(wanted === "es" ? "es" : "en");
 </script>
 </body>
 </html>
