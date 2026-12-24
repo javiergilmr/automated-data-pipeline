@@ -1,0 +1,15 @@
+# Disposable local database that plays the transactional (OLTP) source system.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: adp
+      POSTGRES_PASSWORD: adp-local-only
+      POSTGRES_DB: adp
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

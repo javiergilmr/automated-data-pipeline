@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "automated-data-pipeline"
+version = "0.1.0"
+description = "Reproducible multi-source synthetic data generator and idempotent ELT pipeline."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1", "pyarrow>=16"]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8", "ruff>=0.6", "psycopg[binary]>=3.1"]
+
+[project.scripts]
+adp = "adp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

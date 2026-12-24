@@ -1,0 +1,52 @@
+# Every value here is part of the reproducibility contract: the same file yields the same data.
+# Changing it requires a new workspace (`adp reset`).
+
+[world]
+seed = 42
+start_date = "2025-01-01"
+customers = 800
+products = 1500
+stores = 12
+baskets_per_day = 120
+
+[delivery]
+grain = "day" # day | week | month (can be overridden per run)
+
+[rates] # probability per record
+late = 0.03
+max_late_days = 5
+sale_update = 0.01
+sale_delete = 0.003
+max_correction_days = 7
+order_cancel = 0.05
+order_delete = 0.005
+customer_change = 0.004 # per active customer and day
+price_change = 0.003 # per active product and day
+new_customers_per_day = 2
+customer_delete = 0.0003
+product_delete = 0.0002
+
+[batch_faults] # probability per file-based batch
+duplicate = 0.03
+missing_file = 0.02
+corrupted_file = 0.02
+out_of_order = true
+
+[schema_evolution]
+date = "2025-03-01" # batches whose period ends on or after this date use schema v2
+
+# Faults forced on the batch of `source` that covers `date`, on top of the random ones.
+[[inject]]
+date = "2025-03-03"
+source = "pos"
+fault = "missing_file"
+
+[[inject]]
+date = "2025-03-04"
+source = "crm"
+fault = "corrupted_file"
+
+[[inject]]
+date = "2025-03-05"
+source = "erp"
+fault = "duplicate"
