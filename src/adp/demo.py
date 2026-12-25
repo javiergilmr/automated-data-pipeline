@@ -37,16 +37,16 @@ def run_demo(config: Config, workspace: Workspace, dsn: str | None = None,
 
         steps, snapshots = [], {}
 
-        def record(title: str, event: str) -> None:
+        def record(step: str, **numbers: int) -> None:
             """Measure how far the warehouse is from the truth at this moment."""
-            steps.append({"title": title, "event": event,
-                          "wrong": mismatches(reconcile(generator, pipeline))})
+            steps.append({"key": step, "wrong": mismatches(reconcile(generator, pipeline)),
+                          **numbers})
 
         print(f"1. Full load: history up to {full_until}")
         generator.full_load(config.day_of(full_until))
         _, new = load()
         check(is_clean(reconcile(generator, pipeline)), f"{new:,} rows loaded and reconciled")
-        record("Full load", f"{new:,} rows of history loaded")
+        record("full", rows=new)
 
         print(f"2. Incremental load: {days} daily deliveries (API fails 15% of calls)")
         for _ in range(days):
@@ -59,8 +59,7 @@ def run_demo(config: Config, workspace: Workspace, dsn: str | None = None,
         check(bool(broken), f"{len(broken)} batch(es) rejected:")
         for batch_id, detail in broken:
             print(f"         {batch_id}: {detail}")
-        record("Broken deliveries", f"{len(broken)} batches rejected, "
-                                    f"{duplicates} duplicates skipped")
+        record("broken", batches=len(broken), duplicates=duplicates)
 
         print("3. Recovery: redeliver rejected batches")
         for batch_id, _ in broken:
@@ -68,7 +67,7 @@ def run_demo(config: Config, workspace: Workspace, dsn: str | None = None,
         load()
         check(not pipeline.unresolved(), "no unresolved batches")
         check(is_clean(reconcile(generator, pipeline)), "warehouse matches ground truth")
-        record("Redelivery", "Rejected batches sent again and loaded")
+        record("redelivery")
 
         print("4. Recovery: crash in the middle of a weekly load")
         before = pipeline.current_state()
@@ -77,14 +76,14 @@ def run_demo(config: Config, workspace: Workspace, dsn: str | None = None,
             pipeline.load_files(fail_after=2)
         except SimulatedCrash as crash:
             print(f"   ..  {crash}")
-        record("Crash mid-load", "Process stopped; the open transaction rolled back")
+        record("crash")
         load()
         for batch_id, _ in pipeline.unresolved():
             generator.redeliver(batch_id)
         load()
         check(pipeline.current_state() != before, "rerun completed the interrupted load")
         check(is_clean(reconcile(generator, pipeline)), "warehouse matches ground truth")
-        record("Rerun", "Same command run again")
+        record("rerun")
 
         print("5. Idempotency: run everything again")
         snapshot = pipeline.current_state()
@@ -95,17 +94,17 @@ def run_demo(config: Config, workspace: Workspace, dsn: str | None = None,
         check(new == 0 and sum(r["rows_new"] for r in replayed) == 0,
               f"{len(replayed)} deliveries replayed, 0 new rows")
         check(pipeline.current_state() == snapshot, "silver is unchanged")
-        record("Full replay", f"{len(replayed)} deliveries reprocessed, 0 new rows")
+        record("replay", deliveries=len(replayed))
 
         print("6. Backfill: lose a week of sales, then re-export it from the POS")
         lost = pipeline.purge("sales", "2025-02-01", "2025-02-07")
         check(not is_clean(reconcile(generator, pipeline)), f"{lost:,} sales lines purged")
-        record("Data loss", f"{lost:,} sales lines deleted on purpose")
+        record("loss", lines=lost)
         snapshots["lost"] = daily_sales(pipeline)
         generator.backfill("pos", config.day_of("2025-02-01"), config.day_of("2025-02-07"))
         load()
         check(is_clean(reconcile(generator, pipeline)), "warehouse matches ground truth")
-        record("Backfill", "Source re-exported the lost week")
+        record("backfill")
 
         print("\nSchema evolution (fields first seen in schema v2 deliveries):")
         for entity, field in pipeline.con.execute(

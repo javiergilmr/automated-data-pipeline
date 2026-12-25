@@ -14,8 +14,10 @@ the generator's ground truth. No real data is used.
 [![Demonstration report: records out of place after each event, and the delivery board](docs/images/demo.png)](https://javiergilmr.github.io/automated-data-pipeline/demo/)
 
 An interactive report of a real run with all six sources, written for non-developers: what broke,
-how many records were wrong at each moment, and how each problem was recovered. Build your own
-with `adp demo --open`.
+how many records were wrong at each moment, and how each problem was recovered. Available in
+[English](https://javiergilmr.github.io/automated-data-pipeline/demo/?lang=en) and
+[Spanish](https://javiergilmr.github.io/automated-data-pipeline/demo/?lang=es). Build your own with
+`adp demo --open`.
 
 ```mermaid
 flowchart LR
@@ -113,3 +115,7 @@ ruff check .
 pytest
 ADP_PG_TEST_DSN=postgresql://adp:adp-local-only@127.0.0.1:55432/adp pytest   # with PostgreSQL
 ```
+
+## License
+
+[MIT](LICENSE). The dunnhumby dataset used for calibration is not included and keeps its own terms.
