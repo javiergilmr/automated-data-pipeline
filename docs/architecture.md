@@ -46,6 +46,16 @@ client retries with exponential backoff. PostgreSQL captures every insert, updat
 - **Order independence:** silver depends on versions, never on arrival order.
 - **Incrementality:** only keys touched by new versions are recomputed in silver.
 
+## Scheduled execution
+
+`adp run` is one unattended cycle. On GitHub Actions the workspace and a dump of the order database
+are kept in the Actions cache between runs. If they are lost, or the code or configuration changes,
+the next run rebuilds the data up to the last date reached (deterministic generation makes this
+exact) and continues. The run history is `demo/runs.json` on the published site.
+
+Limits: GitHub can delay scheduled runs, and disables schedules in a public repository after 60
+days without repository activity. The history keeps the last 90 runs.
+
 ## Load modes
 
 | Mode | Source side | Pipeline side |

@@ -1,0 +1,136 @@
+name: Scheduled pipeline
+
+# Every day: deliver the next simulated day, load it, retry rejected batches, reconcile,
+# and publish the run history next to the demonstration page.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/pipeline.yml"]
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/pipeline.yml"]
+
+concurrency:
+  group: scheduled-pipeline-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://javiergilmr.github.io/automated-data-pipeline
+
+jobs:
+  pipeline:
+    # A push only republishes the site; it must not advance the pipeline.
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: adp
+          POSTGRES_PASSWORD: adp-ci-only
+          POSTGRES_DB: adp
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U adp" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      PG: ${{ job.services.postgres.id }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[postgres]"
+
+      # Warehouse, landing zone and order database survive between runs. A code or
+      # configuration change starts a new state, rebuilt up to the last date reached.
+      - name: Restore pipeline state
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: state-${{ hashFiles('config/**', 'src/**/*.py') }}-${{ github.run_id }}
+          restore-keys: state-${{ hashFiles('config/**', 'src/**/*.py') }}-
+      - name: Restore the order database
+        run: |
+          if [ -f data/oms.sql ]; then
+            docker exec -i "$PG" psql -q -U adp -d adp -v ON_ERROR_STOP=1 < data/oms.sql
+          fi
+
+      # The published file is the record of past runs. Stop rather than overwrite it
+      # with a shorter one if it cannot be read.
+      - name: Fetch the run history
+        id: history
+        run: |
+          mkdir -p data && rm -f data/runs.json
+          code=$(curl -sS -o history.tmp -w '%{http_code}' "$SITE/demo/runs.json?run=$GITHUB_RUN_ID")
+          case "$code" in
+            200) mv history.tmp data/runs.json ;;
+            404) echo "No history yet" ;;
+            *) echo "Cannot read the run history (HTTP $code)"; exit 1 ;;
+          esac
+
+      - name: Run the pipeline
+        env:
+          ADP_PG_DSN: postgresql://adp:adp-ci-only@localhost:5432/adp
+        run: adp run --history data/runs.json
+
+      - name: Save the order database
+        run: docker exec "$PG" pg_dump -U adp -n oms adp > data/oms.sql
+      - name: Save pipeline state
+        uses: actions/cache/save@v6
+        with:
+          path: data
+          key: state-${{ hashFiles('config/**', 'src/**/*.py') }}-${{ github.run_id }}
+
+      - name: Keep the run history, including failed runs
+        if: ${{ !cancelled() && steps.history.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: run-history
+          path: data/runs.json
+          if-no-files-found: ignore
+
+  publish:
+    needs: pipeline
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get the history of this run
+        id: artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: run-history
+          path: history
+      - name: Assemble the site
+        run: |
+          cp -r docs _site
+          if [ -f history/runs.json ]; then
+            cp history/runs.json _site/demo/runs.json
+          else
+            code=$(curl -sS -o history.tmp -w '%{http_code}' "$SITE/demo/runs.json?run=$GITHUB_RUN_ID")
+            case "$code" in
+              200) mv history.tmp _site/demo/runs.json ;;
+              404) echo "No history yet" ;;
+              *) echo "Cannot read the run history (HTTP $code)"; exit 1 ;;
+            esac
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

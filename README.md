@@ -36,6 +36,13 @@ flowchart LR
     end
 ```
 
+## Automation
+
+The [scheduled pipeline](.github/workflows/pipeline.yml) runs every day on GitHub Actions with all
+six sources. Each run delivers the next simulated day, loads it, asks again for rejected batches,
+reconciles every record and adds its result to the run history shown in the live demo. A run that
+does not reconcile fails the workflow. `adp run` does the same cycle locally.
+
 ## Quick start
 
 Requires Python 3.11+. Docker is only needed for the PostgreSQL source.
