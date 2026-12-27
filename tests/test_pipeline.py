@@ -144,3 +144,16 @@ def test_corrected_sales_stay_on_the_day_they_were_sold(make_env):
         "SELECT count(*) FROM silver.sales WHERE CAST(sold_at AS DATE) <> "
         "DATE '2025-01-01' + CAST(substr(transaction_id, 2, 5) AS INTEGER)") == 0
     assert env.scalar("SELECT max(sales_date) <= DATE '2025-01-31' FROM gold.daily_sales")
+
+
+def test_business_breakdowns_add_up_to_total_sales(make_env):
+    env = make_env(config=small_config(rates={**small_config().rates, "customer_delete": 0.01,
+                                              "product_delete": 0.01}))
+    env.gen.full_load(30)
+    env.load()
+    total = env.scalar("SELECT sum(net_amount) FROM silver.sales")
+    for view in ("sales_by_department", "sales_by_segment"):
+        assert env.scalar(f"SELECT sum(net_sales) FROM gold.{view}") == total
+    assert env.scalar("SELECT count(*) FROM gold.sales_by_department "
+                      "WHERE department = 'UNKNOWN'") == 0
+    assert env.scalar("SELECT count(*) FROM gold.sales_by_segment WHERE segment = 'unknown'") == 0

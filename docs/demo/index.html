@@ -43,6 +43,25 @@ button.toggle[aria-pressed=true]{background:var(--blue);border-color:var(--blue)
 font-size:.85rem;max-width:280px;white-space:pre-line;display:none;z-index:9}
 details{margin-top:12px}summary{cursor:pointer;color:var(--ink2);font-size:.9rem}
 .lang{display:flex;justify-content:flex-end}.lang .toggle{margin:0 0 12px 6px}
+h3{font-size:1rem;margin:22px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,11rem) 1fr 9.5rem;gap:10px;align-items:center;font-size:.9rem;margin:5px 0}
+.bar i{display:block;height:14px;min-width:2px;background:var(--blue);border-radius:0 4px 4px 0}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.step{margin:12px 0;font-size:.9rem}.step div{display:flex;justify-content:space-between;gap:8px}
+.step i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--bad);margin-top:4px}
+.step small{color:var(--ink2);display:block}
+.board .dates th{text-align:center}
+@media (max-width:640px){
+main{padding:20px 12px 40px}section{padding:16px}h1{font-size:1.6rem}
+.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px}.tile b{font-size:1.5rem}
+.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--grid)}
+.stack tr:first-child{display:none}
+.stack td,.stack td.n{display:flex;justify-content:space-between;gap:12px;text-align:right;border:0;padding:2px 0}
+.stack td::before{content:attr(data-label);color:var(--ink2);text-align:left}
+.bar{grid-template-columns:1fr auto;gap:2px 10px}.bar i{grid-column:1/-1;grid-row:2}
+.board .cell{min-width:0}.board{width:100%;table-layout:fixed}.board th{white-space:normal}.board th:first-child{padding-right:4px}
+.stack td:first-child{display:block;text-align:left;font-weight:600}.stack td:first-child::before{content:none}
+}
 footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
@@ -59,13 +78,13 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <h2 data-i18n="runsTitle"></h2>
 <p data-i18n="runsText"></p>
 <p id="lastRun"></p>
-<div class="scroll"><table id="runs"></table></div>
+<div class="scroll"><table class="stack" id="runs"></table></div>
 </section>
 
 <section>
 <h2 data-i18n="stepsTitle"></h2>
 <p data-i18n="stepsText"></p>
-<div class="scroll"><div style="min-width:760px" id="steps"></div></div>
+<div id="steps"></div>
 <details><summary data-i18n="asTable"></summary><table id="stepTable"></table></details>
 </section>
 
@@ -84,14 +103,24 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <p data-i18n="salesText"></p>
 <button class="toggle" data-k="lost" aria-pressed="false" data-i18n="lost"></button>
 <button class="toggle" data-k="restored" aria-pressed="true" data-i18n="restored"></button>
-<div class="scroll"><div style="min-width:640px" id="sales"></div></div>
+<div id="sales"></div>
 <details><summary data-i18n="asTable"></summary><div class="scroll" style="max-height:320px"><table id="salesTable"></table></div></details>
+</section>
+
+<section>
+<h2 data-i18n="bizTitle"></h2>
+<p data-i18n="bizText"></p>
+<div class="tiles" id="kpis"></div>
+<h3 data-i18n="byDept"></h3>
+<div class="bars" id="departments"></div>
+<h3 data-i18n="bySegment"></h3>
+<div class="bars" id="segments"></div>
 </section>
 
 <section>
 <h2 data-i18n="histTitle"></h2>
 <p id="histIntro"></p>
-<div class="scroll"><table id="history"></table></div>
+<div class="scroll"><table class="stack" id="history"></table></div>
 </section>
 
 <section>
@@ -103,18 +132,18 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <section>
 <h2 data-i18n="checksTitle"></h2>
 <p data-i18n="checksText"></p>
-<div class="scroll"><table id="checks"></table></div>
+<div class="scroll"><table class="stack" id="checks"></table></div>
 </section>
 
 <section>
 <h2 data-i18n="reconTitle"></h2>
-<div class="scroll"><table id="recon"></table></div>
+<div class="scroll"><table class="stack" id="recon"></table></div>
 </section>
 <footer id="foot"></footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
-const D = {"through": "2025-03-09", "postgres": true, "steps": [{"key": "full", "wrong": 0, "rows": 76093}, {"key": "broken", "wrong": 2413, "batches": 5, "duplicates": 3}, {"key": "redelivery", "wrong": 0}, {"key": "crash", "wrong": 2690}, {"key": "rerun", "wrong": 0}, {"key": "replay", "wrong": 0, "deliveries": 48}, {"key": "loss", "wrong": 7870, "lines": 7893}, {"key": "backfill", "wrong": 0}], "deliveries": [{"source": "crm", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "crm", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "crm", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 1, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 6}, {"source": "crm", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": "corrupted file (checksum mismatch): customers.csv", "rows": 6}, {"source": "crm", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "csv", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": "missing file: coupon_redemptions.csv; missing file: coupon_redemptions.csv", "rows": 5}, {"source": "csv", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 2}, {"source": "csv", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "csv", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 6}, {"source": "csv", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 8}, {"source": "csv", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "erp", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "erp", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 3}, {"source": "erp", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 1, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 1, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": "invalid values: products.csv (unit_price must be positive, 3 rows)", "rows": 5}, {"source": "erp", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 6}, {"source": "pos", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 1031}, {"source": "pos", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 1117}, {"source": "pos", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 1388}, {"source": "pos", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 1274}, {"source": "pos", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 1322}, {"source": "pos", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": "missing file: sales_part2.jsonl", "rows": 1323}, {"source": "pos", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 904}, {"source": "pos", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 1131}, {"source": "pos", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": "invalid values: sales_part2.jsonl (quantity must be positive, 3 rows)", "rows": 1088}, {"source": "pos", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 1137}, {"source": "pos", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 1, "problem": null, "rows": 2343}], "sales": {"lost": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}], "restored": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-01", "value": 2877.22}, {"date": "2025-02-02", "value": 2962.6}, {"date": "2025-02-03", "value": 3255.48}, {"date": "2025-02-04", "value": 3168.11}, {"date": "2025-02-05", "value": 2389.53}, {"date": "2025-02-06", "value": 2921.1}, {"date": "2025-02-07", "value": 2839.04}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}]}, "history": [{"customer_id": "C0000079", "segment": "family", "city": "Riverton", "valid_from": "2025-01-01 00:56:35", "valid_to": "2025-01-18 10:03:43"}, {"customer_id": "C0000079", "segment": "family", "city": "Eastfield", "valid_from": "2025-01-18 10:03:43", "valid_to": "2025-01-30 20:26:10"}, {"customer_id": "C0000079", "segment": "family", "city": "Lakeside", "valid_from": "2025-01-30 20:26:10", "valid_to": null}], "fields": [{"entity": "customers", "field": "marketing_opt_in"}, {"entity": "customers", "field": "postal_code"}, {"entity": "products", "field": "unit_of_measure"}, {"entity": "sales", "field": "payment_method"}], "reconciliation": [{"entity": "products", "expected": 1486, "actual": 1486, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "stores", "expected": 12, "actual": 12, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "sales", "expected": 77748, "actual": 77748, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "customers", "expected": 922, "actual": 922, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "coupon_redemptions", "expected": 417, "actual": 417, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "loyalty_events", "expected": 8096, "actual": 8096, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "online_orders", "expected": 975, "actual": 975, "missing": 0, "unexpected": 0, "stale": 0}], "checks": [{"check": "required_fields", "severity": "error", "failed": 0}, {"check": "valid_values", "severity": "error", "failed": 0}, {"check": "sales_amounts", "severity": "error", "failed": 0}, {"check": "unique_keys", "severity": "error", "failed": 0}, {"check": "known_products", "severity": "error", "failed": 0}, {"check": "known_customers", "severity": "error", "failed": 0}, {"check": "known_stores", "severity": "error", "failed": 0}, {"check": "freshness", "severity": "warning", "failed": 0}, {"check": "daily_volume", "severity": "warning", "failed": 0}]};
+const D = {"through": "2025-03-09", "postgres": true, "steps": [{"key": "full", "wrong": 0, "rows": 76093}, {"key": "broken", "wrong": 2413, "batches": 5, "duplicates": 3}, {"key": "redelivery", "wrong": 0}, {"key": "crash", "wrong": 2690}, {"key": "rerun", "wrong": 0}, {"key": "replay", "wrong": 0, "deliveries": 48}, {"key": "loss", "wrong": 7870, "lines": 7893}, {"key": "backfill", "wrong": 0}], "deliveries": [{"source": "crm", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "crm", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "crm", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 1, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 6}, {"source": "crm", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": "corrupted file (checksum mismatch): customers.csv", "rows": 6}, {"source": "crm", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 5}, {"source": "crm", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 10}, {"source": "crm", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 3}, {"source": "crm", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "csv", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": "missing file: coupon_redemptions.csv; missing file: coupon_redemptions.csv", "rows": 5}, {"source": "csv", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 2}, {"source": "csv", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 10}, {"source": "csv", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 6}, {"source": "csv", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 8}, {"source": "csv", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 9}, {"source": "csv", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 7}, {"source": "csv", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 14}, {"source": "erp", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 8}, {"source": "erp", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 4}, {"source": "erp", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 3}, {"source": "erp", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 1, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 1, "problem": null, "rows": 2}, {"source": "erp", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": null, "rows": 6}, {"source": "erp", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": "invalid values: products.csv (unit_price must be positive, 3 rows)", "rows": 5}, {"source": "erp", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 0, "problem": null, "rows": 6}, {"source": "pos", "first": "2025-02-26", "last": "2025-02-26", "duplicates": 0, "problem": null, "rows": 1031}, {"source": "pos", "first": "2025-02-27", "last": "2025-02-27", "duplicates": 0, "problem": null, "rows": 1117}, {"source": "pos", "first": "2025-02-28", "last": "2025-02-28", "duplicates": 0, "problem": null, "rows": 1388}, {"source": "pos", "first": "2025-03-01", "last": "2025-03-01", "duplicates": 0, "problem": null, "rows": 1274}, {"source": "pos", "first": "2025-03-02", "last": "2025-03-02", "duplicates": 0, "problem": null, "rows": 1322}, {"source": "pos", "first": "2025-03-03", "last": "2025-03-03", "duplicates": 0, "problem": "missing file: sales_part2.jsonl", "rows": 1323}, {"source": "pos", "first": "2025-03-04", "last": "2025-03-04", "duplicates": 0, "problem": null, "rows": 904}, {"source": "pos", "first": "2025-03-05", "last": "2025-03-05", "duplicates": 0, "problem": null, "rows": 1131}, {"source": "pos", "first": "2025-03-06", "last": "2025-03-06", "duplicates": 0, "problem": "invalid values: sales_part2.jsonl (quantity must be positive, 3 rows)", "rows": 1088}, {"source": "pos", "first": "2025-03-07", "last": "2025-03-07", "duplicates": 0, "problem": null, "rows": 1137}, {"source": "pos", "first": "2025-03-08", "last": "2025-03-09", "duplicates": 1, "problem": null, "rows": 2343}], "sales": {"lost": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}], "restored": [{"date": "2025-01-01", "value": 3228.74}, {"date": "2025-01-02", "value": 2437.65}, {"date": "2025-01-03", "value": 2916.62}, {"date": "2025-01-04", "value": 3268.25}, {"date": "2025-01-05", "value": 3508.39}, {"date": "2025-01-06", "value": 3414.86}, {"date": "2025-01-07", "value": 3413.5}, {"date": "2025-01-08", "value": 2880.79}, {"date": "2025-01-09", "value": 2319.47}, {"date": "2025-01-10", "value": 2264.41}, {"date": "2025-01-11", "value": 3361.01}, {"date": "2025-01-12", "value": 3449.6}, {"date": "2025-01-13", "value": 3469.77}, {"date": "2025-01-14", "value": 2950.11}, {"date": "2025-01-15", "value": 2694.63}, {"date": "2025-01-16", "value": 2309.89}, {"date": "2025-01-17", "value": 2687.46}, {"date": "2025-01-18", "value": 2892.0}, {"date": "2025-01-19", "value": 3061.41}, {"date": "2025-01-20", "value": 3621.11}, {"date": "2025-01-21", "value": 3568.57}, {"date": "2025-01-22", "value": 2855.22}, {"date": "2025-01-23", "value": 2332.16}, {"date": "2025-01-24", "value": 3237.0}, {"date": "2025-01-25", "value": 2374.52}, {"date": "2025-01-26", "value": 2927.81}, {"date": "2025-01-27", "value": 2791.86}, {"date": "2025-01-28", "value": 2712.3}, {"date": "2025-01-29", "value": 3031.3}, {"date": "2025-01-30", "value": 2713.74}, {"date": "2025-01-31", "value": 2623.11}, {"date": "2025-02-01", "value": 2877.22}, {"date": "2025-02-02", "value": 2962.6}, {"date": "2025-02-03", "value": 3255.48}, {"date": "2025-02-04", "value": 3168.11}, {"date": "2025-02-05", "value": 2389.53}, {"date": "2025-02-06", "value": 2921.1}, {"date": "2025-02-07", "value": 2839.04}, {"date": "2025-02-08", "value": 3070.97}, {"date": "2025-02-09", "value": 3689.13}, {"date": "2025-02-10", "value": 3197.52}, {"date": "2025-02-11", "value": 2413.94}, {"date": "2025-02-12", "value": 3040.3}, {"date": "2025-02-13", "value": 2461.92}, {"date": "2025-02-14", "value": 2679.47}, {"date": "2025-02-15", "value": 2994.39}, {"date": "2025-02-16", "value": 3403.63}, {"date": "2025-02-17", "value": 3519.29}, {"date": "2025-02-18", "value": 3123.82}, {"date": "2025-02-19", "value": 2815.79}, {"date": "2025-02-20", "value": 2887.17}, {"date": "2025-02-21", "value": 2291.98}, {"date": "2025-02-22", "value": 3204.25}, {"date": "2025-02-23", "value": 3908.95}, {"date": "2025-02-24", "value": 3248.16}, {"date": "2025-02-25", "value": 3018.81}, {"date": "2025-02-26", "value": 2784.23}, {"date": "2025-02-27", "value": 2961.13}, {"date": "2025-02-28", "value": 3535.61}, {"date": "2025-03-01", "value": 3229.59}, {"date": "2025-03-02", "value": 3323.64}, {"date": "2025-03-03", "value": 3514.69}, {"date": "2025-03-04", "value": 2443.21}, {"date": "2025-03-05", "value": 2828.71}, {"date": "2025-03-06", "value": 2737.77}, {"date": "2025-03-07", "value": 2853.31}, {"date": "2025-03-08", "value": 2874.95}, {"date": "2025-03-09", "value": 2903.3}]}, "history": [{"customer_id": "C0000079", "segment": "family", "city": "Riverton", "valid_from": "2025-01-01 00:56:35", "valid_to": "2025-01-18 10:03:43"}, {"customer_id": "C0000079", "segment": "family", "city": "Eastfield", "valid_from": "2025-01-18 10:03:43", "valid_to": "2025-01-30 20:26:10"}, {"customer_id": "C0000079", "segment": "family", "city": "Lakeside", "valid_from": "2025-01-30 20:26:10", "valid_to": null}], "business": {"net_sales": 202689.97, "transactions": 8094, "units": 101522, "departments": [{"name": "GROCERY", "value": 115921.78}, {"name": "DRUG GM", "value": 25803.19}, {"name": "MEAT", "value": 15821.17}, {"name": "PRODUCE", "value": 15672.98}, {"name": "MEAT-PCKGD", "value": 13185.41}, {"name": "DELI", "value": 5945.45}, {"name": "PASTRY", "value": 3447.2}, {"name": "SEAFOOD-PCKGD", "value": 3155.78}, {"name": "NUTRITION", "value": 2206.01}, {"name": "COSMETICS", "value": 1213.41}, {"name": "FLORAL", "value": 317.59}], "segments": [{"name": "value", "value": 55436.9}, {"name": "premium", "value": 52835.8}, {"name": "occasional", "value": 49163.88}, {"name": "family", "value": 45253.39}]}, "fields": [{"entity": "customers", "field": "marketing_opt_in"}, {"entity": "customers", "field": "postal_code"}, {"entity": "products", "field": "unit_of_measure"}, {"entity": "sales", "field": "payment_method"}], "reconciliation": [{"entity": "products", "expected": 1486, "actual": 1486, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "stores", "expected": 12, "actual": 12, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "sales", "expected": 77748, "actual": 77748, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "customers", "expected": 922, "actual": 922, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "coupon_redemptions", "expected": 417, "actual": 417, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "loyalty_events", "expected": 8096, "actual": 8096, "missing": 0, "unexpected": 0, "stale": 0}, {"entity": "online_orders", "expected": 975, "actual": 975, "missing": 0, "unexpected": 0, "stale": 0}], "checks": [{"check": "required_fields", "severity": "error", "failed": 0}, {"check": "valid_values", "severity": "error", "failed": 0}, {"check": "sales_amounts", "severity": "error", "failed": 0}, {"check": "unique_keys", "severity": "error", "failed": 0}, {"check": "known_products", "severity": "error", "failed": 0}, {"check": "known_customers", "severity": "error", "failed": 0}, {"check": "known_stores", "severity": "error", "failed": 0}, {"check": "freshness", "severity": "warning", "failed": 0}, {"check": "daily_volume", "severity": "warning", "failed": 0}]};
 const $ = id => document.getElementById(id);
 const I18N = {
 en: {locale: "en-US", page: "Automated Data Pipeline: live demonstration",
@@ -137,6 +166,10 @@ en: {locale: "en-US", page: "Automated Data Pipeline: live demonstration",
  rejected: "Rejected ({why}), then redelivered", newRows: "{n} new rows", problems: {},
  salesTitle: "Losing a week of sales, and getting it back", salesText: "Daily net sales as the business would see them in a report. Switch between the two states.",
  lost: "After the data loss", restored: "After backfill", salesLabel: "Net sales", salesHead: ["Date", "Net sales"],
+ bizTitle: "What the business gets from it", bizText: "The same verified data, turned into the figures a manager asks for. All amounts are synthetic.",
+ kpis: ["net sales", "purchases", "average purchase", "units sold"], byDept: "Net sales by department", bySegment: "Net sales by customer segment (at the time of purchase)",
+ departments: {GROCERY: "Grocery", "DRUG GM": "Drugstore and general", PRODUCE: "Fruit and vegetables", MEAT: "Fresh meat", "MEAT-PCKGD": "Packaged meat", DELI: "Deli", PASTRY: "Bakery", NUTRITION: "Nutrition", COSMETICS: "Cosmetics", "SEAFOOD-PCKGD": "Packaged seafood", FLORAL: "Flowers", UNKNOWN: "Unknown"},
+ segmentNames: {value: "Value", family: "Family", premium: "Premium", occasional: "Occasional", unknown: "Unknown"},
  histTitle: "History is kept, not overwritten",
  histIntro: "When a customer moves or changes segment, the previous value stays on record with its dates. Example from this run: customer {id}.",
  histHead: ["Segment", "City", "Valid from", "Valid until"], current: "Current", segments: {},
@@ -168,6 +201,10 @@ es: {locale: "es-ES", page: "Pipeline de datos automatizado: demostración",
  problems: {"missing file": "falta un fichero", "corrupted file (checksum mismatch)": "fichero corrupto, la suma de control no coincide", "row count mismatch": "no coincide el número de filas", "invalid values": "valores no válidos"},
  salesTitle: "Perder una semana de ventas y recuperarla", salesText: "Ventas netas diarias tal como las vería el negocio en un informe. Cambia entre los dos estados.",
  lost: "Tras la pérdida de datos", restored: "Tras la recarga", salesLabel: "Ventas netas", salesHead: ["Fecha", "Ventas netas"],
+ bizTitle: "Qué obtiene el negocio", bizText: "Los mismos datos ya verificados, convertidos en las cifras que pide un responsable. Todos los importes son sintéticos.",
+ kpis: ["ventas netas", "compras", "compra media", "unidades vendidas"], byDept: "Ventas netas por departamento", bySegment: "Ventas netas por segmento de cliente (en el momento de la compra)",
+ departments: {GROCERY: "Alimentación", "DRUG GM": "Droguería y bazar", PRODUCE: "Frutas y verduras", MEAT: "Carne fresca", "MEAT-PCKGD": "Carne envasada", DELI: "Charcutería", PASTRY: "Panadería y pastelería", NUTRITION: "Nutrición", COSMETICS: "Cosmética", "SEAFOOD-PCKGD": "Pescado envasado", FLORAL: "Flores", UNKNOWN: "Sin identificar"},
+ segmentNames: {value: "Ahorro", family: "Familiar", premium: "Premium", occasional: "Ocasional", unknown: "Sin identificar"},
  histTitle: "El historial se conserva, no se sobrescribe",
  histIntro: "Cuando un cliente se muda o cambia de segmento, el valor anterior queda registrado con sus fechas. Ejemplo de esta prueba: cliente {id}.",
  histHead: ["Segmento", "Ciudad", "Válido desde", "Válido hasta"], current: "Actual",
@@ -205,7 +242,8 @@ function table(target, head, rows, numeric = []) {
   target.replaceChildren();
   [head, ...rows].forEach((row, i) => {
     const tr = el("tr");
-    row.forEach((v, j) => tr.append(el(i ? "td" : "th", numeric.includes(j) ? {class: "n"} : {}, v)));
+    row.forEach((v, j) => tr.append(el(i ? "td" : "th",
+      {...(numeric.includes(j) ? {class: "n"} : {}), ...(i ? {"data-label": head[j]} : {})}, v)));
     target.append(tr);
   });
 }
@@ -221,7 +259,12 @@ function tiles() {
   });
 }
 
+const narrow = matchMedia("(max-width: 640px)");
+
 function steps() {
+  table($("stepTable"), T.stepHead,
+    D.steps.map(s => [T.steps[s.key][0], fill(T.steps[s.key][1], s), fmt(s.wrong)]), [2]);
+  if (narrow.matches) return stepList();
   const W = 1000, H = 270, base = 200, col = W / D.steps.length;
   const max = Math.max(1, ...D.steps.map(s => s.wrong));
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.stepsTitle});
@@ -239,44 +282,81 @@ function steps() {
     svg.append(g);
   });
   $("steps").replaceChildren(svg);
-  table($("stepTable"), T.stepHead,
-    D.steps.map(s => [T.steps[s.key][0], fill(T.steps[s.key][1], s), fmt(s.wrong)]), [2]);
+}
+
+// Phones get one row per step, so every step stays readable without sideways scrolling.
+function stepList() {
+  const max = Math.max(1, ...D.steps.map(s => s.wrong));
+  $("steps").replaceChildren(...D.steps.map((s, i) => {
+    const row = el("div", {class: "step"}), head = el("div");
+    head.append(el("b", {}, `${i + 1}. ${T.steps[s.key][0]}`), el("b", {}, s.wrong ? fmt(s.wrong) : "\u2713 " + T.exact));
+    row.append(head, el("small", {}, fill(T.steps[s.key][1], s)));
+    if (s.wrong) row.append(el("i", {style: `width:${Math.max(1, s.wrong / max * 100)}%`}));
+    return row;
+  }));
 }
 
 function board() {
-  const names = T.sources;
-  $("board").replaceChildren();
   const periods = [...new Set(D.deliveries.map(d => d.first + "|" + d.last))].sort();
   const short = p => { const [a, b] = p.split("|"); return a === b ? a.slice(5) : `${a.slice(5)}${T.to}${b.slice(5)}`; };
-  const head = el("tr"); head.append(el("th", {}, T.boardHead), ...periods.map(p => el("th", {}, short(p))));
-  $("board").append(head);
-  for (const [source, name] of Object.entries(names)) {
-    const tr = el("tr"); tr.append(el("th", {}, name));
+  const sources = Object.entries(T.sources);
+  const cell = (source, name, p) => {
+    const d = D.deliveries.find(x => x.source === source && x.first + "|" + x.last === p), td = el("td");
+    if (!d) return td;
+    const why = d.problem && d.problem.replace(/^[^:;]+/, p => T.problems[p] ?? p);
+    const [cls, mark, text] = d.problem ? ["fix", "\u21bb", fill(T.rejected, {why})]
+      : d.duplicates ? ["dup", "2\u00d7", T.legendDup] : ["ok", "\u2713", T.legendOk];
+    const b = el("button", {class: "cell " + cls, "aria-label": `${name} ${short(p)}: ${text}`}, mark);
+    tip(b, () => `${name}, ${short(p)}\n${text}\n${fill(T.newRows, {n: d.rows})}`); td.append(b);
+    return td;
+  };
+  const head = el("tr", {class: "dates"});
+  $("board").replaceChildren(head);
+  if (narrow.matches) {
+    head.append(el("th"), ...sources.map(([, name]) => el("th", {}, name)));
     for (const p of periods) {
-      const d = D.deliveries.find(x => x.source === source && x.first + "|" + x.last === p), td = el("td");
-      if (d) {
-        const why = d.problem && d.problem.replace(/^[^:;]+/, p => T.problems[p] ?? p);
-        const [cls, mark, text] = d.problem ? ["fix", "\u21bb", fill(T.rejected, {why})]
-          : d.duplicates ? ["dup", "2\u00d7", T.legendDup] : ["ok", "\u2713", T.legendOk];
-        const b = el("button", {class: "cell " + cls, "aria-label": `${name} ${short(p)}: ${text}`}, mark);
-        tip(b, () => `${name}, ${short(p)}\n${text}\n${fill(T.newRows, {n: d.rows})}`); td.append(b);
-      }
-      tr.append(td);
+      const tr = el("tr"); tr.append(el("th", {}, short(p)), ...sources.map(([key, name]) => cell(key, name, p)));
+      $("board").append(tr);
     }
-    $("board").append(tr);
+  } else {
+    head.append(el("th", {}, T.boardHead), ...periods.map(p => el("th", {}, short(p))));
+    for (const [key, name] of sources) {
+      const tr = el("tr"); tr.append(el("th", {}, name), ...periods.map(p => cell(key, name, p)));
+      $("board").append(tr);
+    }
   }
+}
+
+function bars(target, rows, names) {
+  const total = rows.reduce((s, r) => s + r.value, 0), max = Math.max(...rows.map(r => r.value));
+  $(target).replaceChildren(...rows.map(r => {
+    const row = el("div", {class: "bar"});
+    row.append(el("span", {}, names[r.name] ?? r.name), el("i", {style: `width:${r.value / max * 100}%`}),
+      el("span", {}, `${fmt(Math.round(r.value))} \u00b7 ${fmt(Math.round(r.value / total * 1000) / 10)}%`));
+    return row;
+  }));
+}
+
+function business() {
+  const b = D.business;
+  $("kpis").replaceChildren(...[Math.round(b.net_sales), b.transactions,
+      Math.round(b.net_sales / b.transactions * 100) / 100, b.units].map((value, i) => {
+    const tile = el("div", {class: "tile"}); tile.append(el("b", {}, fmt(value)), el("span", {}, T.kpis[i])); return tile;
+  }));
+  bars("departments", b.departments, T.departments);
+  bars("segments", b.segments, T.segmentNames);
 }
 
 function sales(key) {
   const full = D.sales.restored, byDate = new Map(D.sales[key].map(r => [r.date, r.value]));
   const rows = full.map(r => ({date: r.date, value: byDate.get(r.date) ?? 0}));
-  const W = 1000, H = 260, L = 56, B = 230, max = Math.max(...full.map(r => r.value)) * 1.08;
+  const W = Math.max(280, $("sales").clientWidth), H = 260, L = 46, B = 230, max = Math.max(...full.map(r => r.value)) * 1.08;
   const x = i => L + i * (W - L - 8) / Math.max(1, rows.length - 1), y = v => B - v / max * 210;
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.salesLabel});
   for (let i = 0; i <= 4; i++) { const v = max * i / 4;
     svg.append(el("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}),
       el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, fmt(Math.round(v / 100) * 100))); }
-  rows.forEach((r, i) => { if (r.date.endsWith("-01"))
+  rows.forEach((r, i) => { if (r.date.endsWith("-01") && x(i) < W - 24)
     svg.append(el("text", {x: x(i), y: B + 20, "text-anchor": "middle"}, r.date.slice(0, 7))); });
   svg.append(el("path", {fill: "none", stroke: "var(--blue)", "stroke-width": 2, "stroke-linejoin": "round",
     d: rows.map((r, i) => `${i ? "L" : "M"}${x(i)} ${y(r.value)}`).join("")}));
@@ -330,7 +410,7 @@ function render(next) {
   document.title = T.page;
   document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = T[n.dataset.i18n]);
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  tiles(); runs(); steps(); board(); sales(salesKey); details();
+  tiles(); runs(); steps(); board(); sales(salesKey); business(); details();
 }
 
 document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
@@ -344,6 +424,10 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
   history.replaceState(null, "", url);
   render(b.dataset.lang);
 }));
+
+let resizing;
+addEventListener("resize", () => { clearTimeout(resizing);
+  resizing = setTimeout(() => { steps(); board(); sales(salesKey); }, 150); });
 
 // A link with ?lang= wins, then the visitor's last choice, then the browser language.
 let saved; try { saved = localStorage.getItem("lang"); } catch {}
