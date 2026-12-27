@@ -38,8 +38,6 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U adp" --health-interval 5s
           --health-timeout 3s --health-retries 20
-    env:
-      PG: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -57,6 +55,8 @@ jobs:
           key: state-${{ hashFiles('config/**', 'src/**/*.py') }}-${{ github.run_id }}
           restore-keys: state-${{ hashFiles('config/**', 'src/**/*.py') }}-
       - name: Restore the order database
+        env:
+          PG: ${{ job.services.postgres.id }}
         run: |
           if [ -f data/oms.sql ]; then
             docker exec -i "$PG" psql -q -U adp -d adp -v ON_ERROR_STOP=1 < data/oms.sql
@@ -81,6 +81,8 @@ jobs:
         run: adp run --history data/runs.json
 
       - name: Save the order database
+        env:
+          PG: ${{ job.services.postgres.id }}
         run: docker exec "$PG" pg_dump -U adp -n oms adp > data/oms.sql
       - name: Save pipeline state
         uses: actions/cache/save@v6
