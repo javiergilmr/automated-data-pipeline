@@ -11,6 +11,7 @@ from .api import local_api
 from .config import Config
 from .delivery import Generator, Workspace
 from .pipeline import Pipeline
+from .quality import failures, run_checks
 from .reconcile import reconcile
 from .report import mismatches
 
@@ -73,10 +74,14 @@ def _cycle(config, workspace, dsn, history, full_until, grain, record) -> None:
         results += pipeline.load_files()
         wrong = mismatches(reconcile(generator, pipeline))
         unresolved = len(pipeline.unresolved())
+        checks = run_checks(pipeline.con, record["through"])
+    errors = failures(checks, "error")
     record.update(
         rows=rows + sum(r["rows_new"] for r in results),
         rejected=len(rejected),
         duplicates=sum(r["status"] == "duplicate" for r in results),
         wrong=wrong,
-        status="ok" if wrong == 0 and unresolved == 0 else "failed",
+        checks=len(checks),
+        issues=errors + failures(checks, "warning"),
+        status="ok" if wrong == 0 and unresolved == 0 and not errors else "failed",
     )

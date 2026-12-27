@@ -17,6 +17,7 @@ def small_config(**overrides):
         "rates": {**base.rates, "late": 0.1, "sale_update": 0.05, "sale_delete": 0.02,
                   "customer_change": 0.02, "price_change": 0.02},
         "batch_faults": {"duplicate": 0.0, "missing_file": 0.0, "corrupted_file": 0.0,
+                         "invalid_values": 0.0,
                          "out_of_order": True},
         "schema_evolution": {"date": "2025-01-20"},
         "inject": [],

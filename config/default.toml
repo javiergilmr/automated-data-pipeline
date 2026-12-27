@@ -30,6 +30,7 @@ product_delete = 0.0002
 duplicate = 0.03
 missing_file = 0.02
 corrupted_file = 0.02
+invalid_values = 0.02 # readable file with impossible values
 out_of_order = true
 
 [schema_evolution]
@@ -45,6 +46,11 @@ fault = "missing_file"
 date = "2025-03-04"
 source = "crm"
 fault = "corrupted_file"
+
+[[inject]]
+date = "2025-03-06"
+source = "pos"
+fault = "invalid_values"
 
 [[inject]]
 date = "2025-03-05"

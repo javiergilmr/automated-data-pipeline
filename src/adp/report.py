@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .delivery import Generator
 from .pipeline import Pipeline
+from .quality import run_checks
 from .reconcile import reconcile
 
 TEMPLATE = Path(__file__).with_name("report_template.html")
@@ -60,6 +61,8 @@ def collect(generator: Generator, pipeline: Pipeline, steps: list[dict],
         "history": history,
         "fields": fields,
         "reconciliation": reconcile(generator, pipeline),
+        "checks": run_checks(pipeline.con,
+                             str(generator.cfg.date_of(generator.state().last_day))),
     }
 
 

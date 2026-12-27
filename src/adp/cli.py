@@ -10,13 +10,15 @@ import sys
 import webbrowser
 from pathlib import Path
 
+from .alerts import alert_message
 from .api import local_api, make_server
-from .automation import run_cycle
+from .automation import read_history, run_cycle
 from .config import DEFAULT_CONFIG, DEFAULT_PROFILE, GRAINS, ROOT, load_config
 from .delivery import Generator, Workspace
 from .demo import DemoFailed, print_report, run_demo
 from .pipeline import Pipeline, SimulatedCrash
 from .profile import build_profile
+from .quality import failures, run_checks
 from .reconcile import is_clean, reconcile
 
 
@@ -66,6 +68,10 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--history", type=Path, help="run log (default: <workspace>/runs.json)")
     auto.add_argument("--grain", choices=GRAINS)
 
+    alert = commands.add_parser("alert", help="explain what needs attention, if anything")
+    alert.add_argument("--history", type=Path, required=True)
+
+    commands.add_parser("check", help="run the data quality checks on the warehouse")
     commands.add_parser("reset", help="delete the workspace")
     demo = commands.add_parser("demo", help="run the end-to-end walkthrough in <workspace>/demo")
     demo.add_argument("--report", type=Path, help="where to write the HTML report")
@@ -87,6 +93,9 @@ def run(args: argparse.Namespace) -> int:
             shutil.rmtree(folder, ignore_errors=True)
         for file in (workspace.state_file, workspace.warehouse, workspace.root / "runs.json"):
             file.unlink(missing_ok=True)
+        return 0
+    if args.command == "alert":
+        print(alert_message(read_history(args.history)), end="")
         return 0
     if args.command == "serve-api":
         server = make_server(workspace.api_feed, args.port, args.failure_rate)
@@ -144,6 +153,13 @@ def run_pipeline(args, generator: Generator, pipeline: Pipeline, dsn: str | None
         report = reconcile(generator, pipeline)
         print_report(report)
         return 0 if is_clean(report) else 1
+    elif args.command == "check":
+        through = str(generator.cfg.date_of(generator.state().last_day))
+        results = run_checks(pipeline.con, through)
+        for r in results:
+            print(f"{'FAIL' if r['failed'] else 'ok':<6}{r['severity']:<9}{r['check']:<18}"
+                  f"{r['failed']:>7,}")
+        return 1 if failures(results, "error") else 0
     elif args.command == "status":
         state = generator.state()
         through = generator.cfg.date_of(state.last_day) if state.last_day >= 0 else "nothing"
