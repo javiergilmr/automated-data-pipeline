@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -10,6 +11,7 @@ import webbrowser
 from pathlib import Path
 
 from .api import local_api, make_server
+from .automation import run_cycle
 from .config import DEFAULT_CONFIG, DEFAULT_PROFILE, GRAINS, ROOT, load_config
 from .delivery import Generator, Workspace
 from .demo import DemoFailed, print_report, run_demo
@@ -60,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("reconcile", help="compare the warehouse with the ground truth")
     commands.add_parser("status", help="show delivery and load status")
+    auto = commands.add_parser("run", help="one unattended cycle: deliver, load, retry, verify")
+    auto.add_argument("--history", type=Path, help="run log (default: <workspace>/runs.json)")
+    auto.add_argument("--grain", choices=GRAINS)
+
     commands.add_parser("reset", help="delete the workspace")
     demo = commands.add_parser("demo", help="run the end-to-end walkthrough in <workspace>/demo")
     demo.add_argument("--report", type=Path, help="where to write the HTML report")
@@ -79,7 +85,7 @@ def run(args: argparse.Namespace) -> int:
         # Delete only what adp creates, never the directory the user pointed at.
         for folder in (workspace.landing, workspace.api_feed.parent, workspace.root / "demo"):
             shutil.rmtree(folder, ignore_errors=True)
-        for file in (workspace.state_file, workspace.warehouse):
+        for file in (workspace.state_file, workspace.warehouse, workspace.root / "runs.json"):
             file.unlink(missing_ok=True)
         return 0
     if args.command == "serve-api":
@@ -97,6 +103,12 @@ def run(args: argparse.Namespace) -> int:
         if args.open:
             webbrowser.open(report.resolve().as_uri())
         return 0
+
+    if args.command == "run":
+        record = run_cycle(config, workspace, args.history or workspace.root / "runs.json", dsn,
+                           os.environ.get("GITHUB_EVENT_NAME", "manual"), grain=args.grain)
+        print(json.dumps(record))
+        return 0 if record["status"] == "ok" else 1
 
     generator = Generator(config, workspace, dsn)
     if args.command == "full":

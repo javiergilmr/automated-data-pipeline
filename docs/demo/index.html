@@ -55,6 +55,13 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <p data-i18n="intro"></p>
 <div class="tiles" id="tiles"></div>
 
+<section id="runsSection" hidden>
+<h2 data-i18n="runsTitle"></h2>
+<p data-i18n="runsText"></p>
+<p id="lastRun"></p>
+<div class="scroll"><table id="runs"></table></div>
+</section>
+
 <section>
 <h2 data-i18n="stepsTitle"></h2>
 <p data-i18n="stepsText"></p>
@@ -110,6 +117,9 @@ en: {locale: "en-US", page: "Automated Data Pipeline: live demonstration",
  tiles: ["records checked one by one", "wrong at the end of the run", "damaged batches refused and recovered", "duplicate batches ignored"],
  stepsTitle: "Records out of place after each event",
  stepsText: "Missing, outdated or extra records compared with the sources. A bar means the warehouse was wrong at that moment; no bar means it was exact. Point at a step for detail.",
+ runsTitle: "Latest automated runs", runsText: "Once a day the pipeline runs on its own: it takes in the next day of data, asks again for any damaged batch and checks every record. These are its own logs, newest first.",
+ runsHead: ["Run (UTC)", "Data delivered", "New rows", "Damaged batches resent", "Duplicates ignored", "Wrong records", "Result"],
+ lastRun: "Last run: {at} UTC. Result: {result}.", ok: "✓ Verified", failed: "✗ Failed", modes: {full: "full load", rebuild: "rebuild"},
  asTable: "View as table", exact: "exact", wrongLabel: "Records out of place", stepHead: ["Step", "What happened", "Out of place"],
  steps: {full: ["Full load", "{rows} rows of history loaded"], broken: ["Broken deliveries", "{batches} batches rejected, {duplicates} duplicates skipped"],
   redelivery: ["Redelivery", "Rejected batches sent again and loaded"], crash: ["Crash mid-load", "Process stopped; the open transaction rolled back"],
@@ -134,6 +144,9 @@ es: {locale: "es-ES", page: "Pipeline de datos automatizado: demostración",
  tiles: ["registros comprobados uno a uno", "erróneos al final de la prueba", "lotes dañados rechazados y recuperados", "lotes duplicados ignorados"],
  stepsTitle: "Registros incorrectos después de cada suceso",
  stepsText: "Registros que faltan, sobran o están desactualizados respecto a los sistemas de origen. Una barra indica que el almacén estaba mal en ese momento; sin barra, estaba exacto. Señala un paso para ver el detalle.",
+ runsTitle: "Últimas ejecuciones automáticas", runsText: "Una vez al día el pipeline se ejecuta solo: incorpora el siguiente día de datos, vuelve a pedir los lotes dañados y comprueba cada registro. Estos son sus propios registros de ejecución, del más reciente al más antiguo.",
+ runsHead: ["Ejecución (UTC)", "Datos entregados", "Filas nuevas", "Lotes dañados reenviados", "Duplicados ignorados", "Registros erróneos", "Resultado"],
+ lastRun: "Última ejecución: {at} UTC. Resultado: {result}.", ok: "✓ Verificada", failed: "✗ Fallida", modes: {full: "carga completa", rebuild: "reconstrucción"},
  asTable: "Ver como tabla", exact: "exacto", wrongLabel: "Registros incorrectos", stepHead: ["Paso", "Qué ocurrió", "Incorrectos"],
  steps: {full: ["Carga completa", "{rows} filas de historial cargadas"], broken: ["Entregas dañadas", "{batches} lotes rechazados, {duplicates} duplicados omitidos"],
   redelivery: ["Reenvío correcto", "Los lotes rechazados se enviaron de nuevo y se cargaron"], crash: ["Caída a media carga", "El proceso se detuvo; la transacción abierta se deshizo"],
@@ -282,13 +295,27 @@ function details() {
   $("foot").textContent = fill(T.foot, {through: D.through, count: D.postgres ? T.six : T.five});
 }
 
+let history_ = [];
+function runs() {
+  $("runsSection").hidden = !history_.length;
+  if (!history_.length) return;
+  const newest = [...history_].reverse(), when = r => r.at.slice(0, 16).replace("T", " ");
+  const value = v => v === undefined ? "–" : fmt(v);
+  $("lastRun").textContent = fill(T.lastRun, {at: when(newest[0]), result: T[newest[0].status]});
+  table($("runs"), T.runsHead, newest.slice(0, 14).map(r => {
+    const span = !r.through ? "–" : r.first === r.through ? r.through : r.first + T.to + r.through;
+    return [when(r), T.modes[r.mode] ? `${span} (${T.modes[r.mode]})` : span,
+      value(r.rows), value(r.rejected), value(r.duplicates), value(r.wrong), T[r.status]];
+  }), [2, 3, 4, 5]);
+}
+
 function render(next) {
   lang = next; T = I18N[lang];
   document.documentElement.lang = lang;
   document.title = T.page;
   document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = T[n.dataset.i18n]);
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  tiles(); steps(); board(); sales(salesKey); details();
+  tiles(); runs(); steps(); board(); sales(salesKey); details();
 }
 
 document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
@@ -307,6 +334,9 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
 let saved; try { saved = localStorage.getItem("lang"); } catch {}
 const wanted = new URLSearchParams(location.search).get("lang") || saved || navigator.language.slice(0, 2);
 render(wanted === "es" ? "es" : "en");
+// Published next to the page by the scheduled workflow; absent when opened from disk.
+fetch("runs.json", {cache: "no-store"}).then(r => r.ok ? r.json() : [])
+  .then(list => { history_ = list; runs(); }).catch(() => {});
 </script>
 </body>
 </html>
