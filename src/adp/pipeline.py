@@ -17,7 +17,7 @@ from pathlib import Path
 import duckdb
 import pyarrow as pa
 
-from . import api
+from . import api, quality
 from .contracts import RENAMED_IN_V2, SCHEMAS
 from .delivery import META, Workspace
 from .world import ENTITIES
@@ -161,6 +161,8 @@ class Pipeline:
                     for row in csv.DictReader(io.StringIO(text))]
         if len(rows) != spec["rows"]:
             raise InvalidDelivery(f"row count mismatch: {spec['name']}")
+        if broken := quality.violations(spec["entity"], rows):
+            raise InvalidDelivery(f"invalid values: {spec['name']} ({'; '.join(broken)})")
         return rows
 
     def _register(self, manifest: dict, result: dict) -> None:

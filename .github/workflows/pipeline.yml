@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Open a test alert to check that notifications arrive
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["docs/**", ".github/workflows/pipeline.yml"]
@@ -27,6 +32,9 @@ jobs:
     # A push only republishes the site; it must not advance the pipeline.
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     services:
       postgres:
         image: postgres:17-alpine
@@ -76,6 +84,7 @@ jobs:
           esac
 
       - name: Run the pipeline
+        id: run
         env:
           ADP_PG_DSN: postgresql://adp:adp-ci-only@localhost:5432/adp
         run: adp run --history data/runs.json
@@ -89,6 +98,40 @@ jobs:
         with:
           path: data
           key: state-${{ hashFiles('config/**', 'src/**/*.py') }}-${{ github.run_id }}
+
+      # One open issue per incident: created or commented on while there are problems,
+      # closed by the first clean run. GitHub e-mails it to whoever watches the repository.
+      - name: Raise or clear the alert
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ job.status }}
+          RAN: ${{ steps.run.outcome }}
+          TEST: ${{ inputs.test_alert }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=""
+          if [ "$RAN" = success ] || [ "$RAN" = failure ]; then
+            body=$(adp alert --history data/runs.json)
+          fi
+          if [ -z "$body" ] && [ "$JOB" != success ]; then
+            body="The scheduled pipeline job failed."
+          fi
+          if [ "$TEST" = true ]; then
+            body="Test alert requested by hand. No action is needed."
+          fi
+          open=$(gh issue list --label pipeline-alert --state open --json number --jq '.[0].number // empty')
+          if [ -n "$body" ]; then
+            printf '%s\n\nRun: %s\n' "$body" "$RUN_URL" > alert.md
+            gh label create pipeline-alert --color D03B3B --force
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body-file alert.md
+            else
+              gh issue create --title "Pipeline alert" --label pipeline-alert --body-file alert.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Recovered: the run finished cleanly. $RUN_URL"
+          fi
 
       - name: Keep the run history, including failed runs
         if: ${{ !cancelled() && steps.history.outcome == 'success' }}

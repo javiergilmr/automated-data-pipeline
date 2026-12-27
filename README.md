@@ -43,6 +43,14 @@ six sources. Each run delivers the next simulated day, loads it, asks again for 
 reconciles every record and adds its result to the run history shown in the live demo. A run that
 does not reconcile fails the workflow. `adp run` does the same cycle locally.
 
+## Data quality and alerts
+
+Incoming batches must pass row rules before they are loaded. After each run, checks on the whole
+warehouse cover required fields, valid values, line amounts, unique keys, references to unknown
+products, customers or stores, freshness and daily volume (`adp check`). A failed error check
+fails the run. The scheduled workflow then opens a GitHub issue labelled `pipeline-alert`, also
+for warnings, and closes it after the next clean run.
+
 ## Quick start
 
 Requires Python 3.11+. Docker is only needed for the PostgreSQL source.
@@ -100,6 +108,7 @@ adp reset
 | Duplicate batches | A batch is delivered twice | Skipped by batch id |
 | Missing files | A file listed in the manifest is absent | Whole batch rejected until redelivered |
 | Corrupted files | Truncated file, checksum mismatch | Whole batch rejected until redelivered |
+| Invalid values | Intact file with impossible values | Quality gate rejects the batch until redelivered |
 
 Rates, seed, volume and forced faults are set in [config/default.toml](config/default.toml).
 Details and limits: [docs/scenarios.md](docs/scenarios.md). Design:

@@ -32,7 +32,7 @@ def test_result_does_not_depend_on_how_history_was_delivered(make_env):
     assert stepwise.pipe.current_state() == at_once.pipe.current_state()
 
 
-@pytest.mark.parametrize("fault", ["missing_file", "corrupted_file"])
+@pytest.mark.parametrize("fault", ["missing_file", "corrupted_file", "invalid_values"])
 @pytest.mark.parametrize("source", ["erp", "pos", "crm", "csv"])
 def test_broken_batch_is_rejected_then_recovered(make_env, source, fault):
     inject = [{"date": "2025-01-12", "source": source, "fault": fault}]

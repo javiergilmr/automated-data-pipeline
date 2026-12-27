@@ -10,8 +10,19 @@ never damaged.
 [[inject]]
 date = "2025-03-03"
 source = "pos"            # erp | pos | crm | csv
-fault = "missing_file"    # missing_file | corrupted_file | duplicate
+fault = "missing_file"    # missing_file | corrupted_file | invalid_values | duplicate
 ```
+
+## Quality controls
+
+| Layer | Rule | On failure |
+|---|---|---|
+| Gate, file batches | Positive quantity and price, product present, valid e-mail, customer present | Batch rejected |
+| Check, error | Required fields, valid values, amounts, unique keys, known references | Run fails, alert |
+| Check, warning | Freshness; newest day between 50% and 150% of the 14-day median of sales lines | Alert |
+
+A run that fails does not save its state, so the next one repeats the same day until the cause is
+fixed. To test notifications, run the workflow by hand with `test_alert` enabled.
 
 ## Recovery drills
 

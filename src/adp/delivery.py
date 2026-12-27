@@ -16,6 +16,9 @@ from .contracts import to_source_schema
 from .world import ENTITIES, FILE_SOURCES, SOURCES, Record, World
 
 META = ("op", "version", "event_time")
+# What a faulty source system writes into the first rows of each file.
+BAD_VALUES = {"sales": ("quantity", -1), "products": ("unit_price", 0),
+              "customers": ("email", "unknown"), "coupon_redemptions": ("customer_id", "")}
 
 
 @dataclass
@@ -158,7 +161,8 @@ class Generator:
         if load_type == "full":
             return set()
         rng = self.world.rng("faults", batch_id)
-        faults = {name for name in ("duplicate", "missing_file", "corrupted_file")
+        faults = {name for name in ("duplicate", "missing_file", "corrupted_file",
+                                    "invalid_values")
                   if rng.random() < self.cfg.batch_faults[name]}
         faults |= {i["fault"] for i in self.cfg.inject
                    if i["source"] == source and first <= self.cfg.day_of(i["date"]) <= last}
@@ -206,7 +210,8 @@ class Generator:
         source = info["source"]
         evolved = info["last"] >= self.cfg.day_of(self.cfg.schema_evolution["date"])
         schema_version = 2 if evolved else 1
-        files = self._render(source, batch_id, records, schema_version)
+        files = self._render(source, batch_id, records, schema_version,
+                             invalid="invalid_values" in faults)
         rng = self.world.rng("damage", batch_id)
         missing = rng.choice(files)["name"] if "missing_file" in faults else None
         candidates = [f for f in files if f["name"] != missing and f["rows"]]
@@ -237,7 +242,7 @@ class Generator:
                                                   encoding="utf-8", newline="\n")
 
     def _render(self, source: str, batch_id: str, records: list[Record],
-                schema_version: int) -> list[dict]:
+                schema_version: int, invalid: bool = False) -> list[dict]:
         files = []
         for entity, (owner, _) in ENTITIES.items():
             if owner != source:
@@ -246,6 +251,10 @@ class Generator:
                                            f"{batch_id}:{entity}")
             rows = [{"op": r.op, "version": r.version, "event_time": r.event_time,
                      **to_source_schema(entity, r.data, schema_version)} for r in own]
+            if invalid and entity in BAD_VALUES:  # well-formed file, impossible values
+                column, value = BAD_VALUES[entity]
+                for row in rows[:3]:
+                    row[column] = value
             if entity == "sales":  # POS exports one file per store group
                 for part in (0, 1):
                     subset = [x for x in rows if int(x["store_id"][1:]) % 2 == part]
