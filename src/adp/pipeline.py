@@ -92,6 +92,34 @@ class Pipeline:
                    sum(quantity) AS units, sum(net_amount) AS net_sales
             FROM silver.sales GROUP BY ALL
         """)
+        # Dimensions come from bronze: a product or customer deleted later keeps its sales.
+        self.con.execute("""
+            CREATE OR REPLACE VIEW gold.sales_by_department AS
+            WITH products AS (
+                SELECT business_key, json_extract_string(payload, '$.department') AS department
+                FROM bronze.records WHERE entity = 'products'
+                QUALIFY row_number() OVER (PARTITION BY business_key ORDER BY version DESC) = 1)
+            SELECT coalesce(p.department, 'UNKNOWN') AS department,
+                   sum(s.net_amount) AS net_sales, sum(s.quantity) AS units
+            FROM silver.sales s LEFT JOIN products p ON p.business_key = s.product_id
+            GROUP BY ALL
+        """)
+        # The segment the customer had on the day of the sale, not today's.
+        self.con.execute("""
+            CREATE OR REPLACE VIEW gold.sales_by_segment AS
+            WITH versions AS (
+                SELECT business_key, version, CAST(event_time AS DATE) AS since,
+                       json_extract_string(payload, '$.segment') AS segment
+                FROM bronze.records WHERE entity = 'customers' AND op <> 'D'),
+            matched AS (
+                SELECT s._key, s.net_amount, s.transaction_id, v.segment
+                FROM silver.sales s LEFT JOIN versions v
+                  ON v.business_key = s.customer_id AND v.since <= CAST(s.sold_at AS DATE)
+                QUALIFY row_number() OVER (PARTITION BY s._key ORDER BY v.version DESC) = 1)
+            SELECT coalesce(segment, 'unknown') AS segment, sum(net_amount) AS net_sales,
+                   count(DISTINCT transaction_id) AS transactions
+            FROM matched GROUP BY ALL
+        """)
 
     @staticmethod
     def _extract(name: str, kind: str) -> str:

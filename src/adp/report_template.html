@@ -43,6 +43,25 @@ button.toggle[aria-pressed=true]{background:var(--blue);border-color:var(--blue)
 font-size:.85rem;max-width:280px;white-space:pre-line;display:none;z-index:9}
 details{margin-top:12px}summary{cursor:pointer;color:var(--ink2);font-size:.9rem}
 .lang{display:flex;justify-content:flex-end}.lang .toggle{margin:0 0 12px 6px}
+h3{font-size:1rem;margin:22px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,11rem) 1fr 9.5rem;gap:10px;align-items:center;font-size:.9rem;margin:5px 0}
+.bar i{display:block;height:14px;min-width:2px;background:var(--blue);border-radius:0 4px 4px 0}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.step{margin:12px 0;font-size:.9rem}.step div{display:flex;justify-content:space-between;gap:8px}
+.step i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--bad);margin-top:4px}
+.step small{color:var(--ink2);display:block}
+.board .dates th{text-align:center}
+@media (max-width:640px){
+main{padding:20px 12px 40px}section{padding:16px}h1{font-size:1.6rem}
+.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px}.tile b{font-size:1.5rem}
+.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--grid)}
+.stack tr:first-child{display:none}
+.stack td,.stack td.n{display:flex;justify-content:space-between;gap:12px;text-align:right;border:0;padding:2px 0}
+.stack td::before{content:attr(data-label);color:var(--ink2);text-align:left}
+.bar{grid-template-columns:1fr auto;gap:2px 10px}.bar i{grid-column:1/-1;grid-row:2}
+.board .cell{min-width:0}.board{width:100%;table-layout:fixed}.board th{white-space:normal}.board th:first-child{padding-right:4px}
+.stack td:first-child{display:block;text-align:left;font-weight:600}.stack td:first-child::before{content:none}
+}
 footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
@@ -59,13 +78,13 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <h2 data-i18n="runsTitle"></h2>
 <p data-i18n="runsText"></p>
 <p id="lastRun"></p>
-<div class="scroll"><table id="runs"></table></div>
+<div class="scroll"><table class="stack" id="runs"></table></div>
 </section>
 
 <section>
 <h2 data-i18n="stepsTitle"></h2>
 <p data-i18n="stepsText"></p>
-<div class="scroll"><div style="min-width:760px" id="steps"></div></div>
+<div id="steps"></div>
 <details><summary data-i18n="asTable"></summary><table id="stepTable"></table></details>
 </section>
 
@@ -84,14 +103,24 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <p data-i18n="salesText"></p>
 <button class="toggle" data-k="lost" aria-pressed="false" data-i18n="lost"></button>
 <button class="toggle" data-k="restored" aria-pressed="true" data-i18n="restored"></button>
-<div class="scroll"><div style="min-width:640px" id="sales"></div></div>
+<div id="sales"></div>
 <details><summary data-i18n="asTable"></summary><div class="scroll" style="max-height:320px"><table id="salesTable"></table></div></details>
+</section>
+
+<section>
+<h2 data-i18n="bizTitle"></h2>
+<p data-i18n="bizText"></p>
+<div class="tiles" id="kpis"></div>
+<h3 data-i18n="byDept"></h3>
+<div class="bars" id="departments"></div>
+<h3 data-i18n="bySegment"></h3>
+<div class="bars" id="segments"></div>
 </section>
 
 <section>
 <h2 data-i18n="histTitle"></h2>
 <p id="histIntro"></p>
-<div class="scroll"><table id="history"></table></div>
+<div class="scroll"><table class="stack" id="history"></table></div>
 </section>
 
 <section>
@@ -103,12 +132,12 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted)}
 <section>
 <h2 data-i18n="checksTitle"></h2>
 <p data-i18n="checksText"></p>
-<div class="scroll"><table id="checks"></table></div>
+<div class="scroll"><table class="stack" id="checks"></table></div>
 </section>
 
 <section>
 <h2 data-i18n="reconTitle"></h2>
-<div class="scroll"><table id="recon"></table></div>
+<div class="scroll"><table class="stack" id="recon"></table></div>
 </section>
 <footer id="foot"></footer>
 </main>
@@ -137,6 +166,10 @@ en: {locale: "en-US", page: "Automated Data Pipeline: live demonstration",
  rejected: "Rejected ({why}), then redelivered", newRows: "{n} new rows", problems: {},
  salesTitle: "Losing a week of sales, and getting it back", salesText: "Daily net sales as the business would see them in a report. Switch between the two states.",
  lost: "After the data loss", restored: "After backfill", salesLabel: "Net sales", salesHead: ["Date", "Net sales"],
+ bizTitle: "What the business gets from it", bizText: "The same verified data, turned into the figures a manager asks for. All amounts are synthetic.",
+ kpis: ["net sales", "purchases", "average purchase", "units sold"], byDept: "Net sales by department", bySegment: "Net sales by customer segment (at the time of purchase)",
+ departments: {GROCERY: "Grocery", "DRUG GM": "Drugstore and general", PRODUCE: "Fruit and vegetables", MEAT: "Fresh meat", "MEAT-PCKGD": "Packaged meat", DELI: "Deli", PASTRY: "Bakery", NUTRITION: "Nutrition", COSMETICS: "Cosmetics", "SEAFOOD-PCKGD": "Packaged seafood", FLORAL: "Flowers", UNKNOWN: "Unknown"},
+ segmentNames: {value: "Value", family: "Family", premium: "Premium", occasional: "Occasional", unknown: "Unknown"},
  histTitle: "History is kept, not overwritten",
  histIntro: "When a customer moves or changes segment, the previous value stays on record with its dates. Example from this run: customer {id}.",
  histHead: ["Segment", "City", "Valid from", "Valid until"], current: "Current", segments: {},
@@ -168,6 +201,10 @@ es: {locale: "es-ES", page: "Pipeline de datos automatizado: demostración",
  problems: {"missing file": "falta un fichero", "corrupted file (checksum mismatch)": "fichero corrupto, la suma de control no coincide", "row count mismatch": "no coincide el número de filas", "invalid values": "valores no válidos"},
  salesTitle: "Perder una semana de ventas y recuperarla", salesText: "Ventas netas diarias tal como las vería el negocio en un informe. Cambia entre los dos estados.",
  lost: "Tras la pérdida de datos", restored: "Tras la recarga", salesLabel: "Ventas netas", salesHead: ["Fecha", "Ventas netas"],
+ bizTitle: "Qué obtiene el negocio", bizText: "Los mismos datos ya verificados, convertidos en las cifras que pide un responsable. Todos los importes son sintéticos.",
+ kpis: ["ventas netas", "compras", "compra media", "unidades vendidas"], byDept: "Ventas netas por departamento", bySegment: "Ventas netas por segmento de cliente (en el momento de la compra)",
+ departments: {GROCERY: "Alimentación", "DRUG GM": "Droguería y bazar", PRODUCE: "Frutas y verduras", MEAT: "Carne fresca", "MEAT-PCKGD": "Carne envasada", DELI: "Charcutería", PASTRY: "Panadería y pastelería", NUTRITION: "Nutrición", COSMETICS: "Cosmética", "SEAFOOD-PCKGD": "Pescado envasado", FLORAL: "Flores", UNKNOWN: "Sin identificar"},
+ segmentNames: {value: "Ahorro", family: "Familiar", premium: "Premium", occasional: "Ocasional", unknown: "Sin identificar"},
  histTitle: "El historial se conserva, no se sobrescribe",
  histIntro: "Cuando un cliente se muda o cambia de segmento, el valor anterior queda registrado con sus fechas. Ejemplo de esta prueba: cliente {id}.",
  histHead: ["Segmento", "Ciudad", "Válido desde", "Válido hasta"], current: "Actual",
@@ -205,7 +242,8 @@ function table(target, head, rows, numeric = []) {
   target.replaceChildren();
   [head, ...rows].forEach((row, i) => {
     const tr = el("tr");
-    row.forEach((v, j) => tr.append(el(i ? "td" : "th", numeric.includes(j) ? {class: "n"} : {}, v)));
+    row.forEach((v, j) => tr.append(el(i ? "td" : "th",
+      {...(numeric.includes(j) ? {class: "n"} : {}), ...(i ? {"data-label": head[j]} : {})}, v)));
     target.append(tr);
   });
 }
@@ -221,7 +259,12 @@ function tiles() {
   });
 }
 
+const narrow = matchMedia("(max-width: 640px)");
+
 function steps() {
+  table($("stepTable"), T.stepHead,
+    D.steps.map(s => [T.steps[s.key][0], fill(T.steps[s.key][1], s), fmt(s.wrong)]), [2]);
+  if (narrow.matches) return stepList();
   const W = 1000, H = 270, base = 200, col = W / D.steps.length;
   const max = Math.max(1, ...D.steps.map(s => s.wrong));
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.stepsTitle});
@@ -239,44 +282,81 @@ function steps() {
     svg.append(g);
   });
   $("steps").replaceChildren(svg);
-  table($("stepTable"), T.stepHead,
-    D.steps.map(s => [T.steps[s.key][0], fill(T.steps[s.key][1], s), fmt(s.wrong)]), [2]);
+}
+
+// Phones get one row per step, so every step stays readable without sideways scrolling.
+function stepList() {
+  const max = Math.max(1, ...D.steps.map(s => s.wrong));
+  $("steps").replaceChildren(...D.steps.map((s, i) => {
+    const row = el("div", {class: "step"}), head = el("div");
+    head.append(el("b", {}, `${i + 1}. ${T.steps[s.key][0]}`), el("b", {}, s.wrong ? fmt(s.wrong) : "\u2713 " + T.exact));
+    row.append(head, el("small", {}, fill(T.steps[s.key][1], s)));
+    if (s.wrong) row.append(el("i", {style: `width:${Math.max(1, s.wrong / max * 100)}%`}));
+    return row;
+  }));
 }
 
 function board() {
-  const names = T.sources;
-  $("board").replaceChildren();
   const periods = [...new Set(D.deliveries.map(d => d.first + "|" + d.last))].sort();
   const short = p => { const [a, b] = p.split("|"); return a === b ? a.slice(5) : `${a.slice(5)}${T.to}${b.slice(5)}`; };
-  const head = el("tr"); head.append(el("th", {}, T.boardHead), ...periods.map(p => el("th", {}, short(p))));
-  $("board").append(head);
-  for (const [source, name] of Object.entries(names)) {
-    const tr = el("tr"); tr.append(el("th", {}, name));
+  const sources = Object.entries(T.sources);
+  const cell = (source, name, p) => {
+    const d = D.deliveries.find(x => x.source === source && x.first + "|" + x.last === p), td = el("td");
+    if (!d) return td;
+    const why = d.problem && d.problem.replace(/^[^:;]+/, p => T.problems[p] ?? p);
+    const [cls, mark, text] = d.problem ? ["fix", "\u21bb", fill(T.rejected, {why})]
+      : d.duplicates ? ["dup", "2\u00d7", T.legendDup] : ["ok", "\u2713", T.legendOk];
+    const b = el("button", {class: "cell " + cls, "aria-label": `${name} ${short(p)}: ${text}`}, mark);
+    tip(b, () => `${name}, ${short(p)}\n${text}\n${fill(T.newRows, {n: d.rows})}`); td.append(b);
+    return td;
+  };
+  const head = el("tr", {class: "dates"});
+  $("board").replaceChildren(head);
+  if (narrow.matches) {
+    head.append(el("th"), ...sources.map(([, name]) => el("th", {}, name)));
     for (const p of periods) {
-      const d = D.deliveries.find(x => x.source === source && x.first + "|" + x.last === p), td = el("td");
-      if (d) {
-        const why = d.problem && d.problem.replace(/^[^:;]+/, p => T.problems[p] ?? p);
-        const [cls, mark, text] = d.problem ? ["fix", "\u21bb", fill(T.rejected, {why})]
-          : d.duplicates ? ["dup", "2\u00d7", T.legendDup] : ["ok", "\u2713", T.legendOk];
-        const b = el("button", {class: "cell " + cls, "aria-label": `${name} ${short(p)}: ${text}`}, mark);
-        tip(b, () => `${name}, ${short(p)}\n${text}\n${fill(T.newRows, {n: d.rows})}`); td.append(b);
-      }
-      tr.append(td);
+      const tr = el("tr"); tr.append(el("th", {}, short(p)), ...sources.map(([key, name]) => cell(key, name, p)));
+      $("board").append(tr);
     }
-    $("board").append(tr);
+  } else {
+    head.append(el("th", {}, T.boardHead), ...periods.map(p => el("th", {}, short(p))));
+    for (const [key, name] of sources) {
+      const tr = el("tr"); tr.append(el("th", {}, name), ...periods.map(p => cell(key, name, p)));
+      $("board").append(tr);
+    }
   }
+}
+
+function bars(target, rows, names) {
+  const total = rows.reduce((s, r) => s + r.value, 0), max = Math.max(...rows.map(r => r.value));
+  $(target).replaceChildren(...rows.map(r => {
+    const row = el("div", {class: "bar"});
+    row.append(el("span", {}, names[r.name] ?? r.name), el("i", {style: `width:${r.value / max * 100}%`}),
+      el("span", {}, `${fmt(Math.round(r.value))} \u00b7 ${fmt(Math.round(r.value / total * 1000) / 10)}%`));
+    return row;
+  }));
+}
+
+function business() {
+  const b = D.business;
+  $("kpis").replaceChildren(...[Math.round(b.net_sales), b.transactions,
+      Math.round(b.net_sales / b.transactions * 100) / 100, b.units].map((value, i) => {
+    const tile = el("div", {class: "tile"}); tile.append(el("b", {}, fmt(value)), el("span", {}, T.kpis[i])); return tile;
+  }));
+  bars("departments", b.departments, T.departments);
+  bars("segments", b.segments, T.segmentNames);
 }
 
 function sales(key) {
   const full = D.sales.restored, byDate = new Map(D.sales[key].map(r => [r.date, r.value]));
   const rows = full.map(r => ({date: r.date, value: byDate.get(r.date) ?? 0}));
-  const W = 1000, H = 260, L = 56, B = 230, max = Math.max(...full.map(r => r.value)) * 1.08;
+  const W = Math.max(280, $("sales").clientWidth), H = 260, L = 46, B = 230, max = Math.max(...full.map(r => r.value)) * 1.08;
   const x = i => L + i * (W - L - 8) / Math.max(1, rows.length - 1), y = v => B - v / max * 210;
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.salesLabel});
   for (let i = 0; i <= 4; i++) { const v = max * i / 4;
     svg.append(el("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}),
       el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, fmt(Math.round(v / 100) * 100))); }
-  rows.forEach((r, i) => { if (r.date.endsWith("-01"))
+  rows.forEach((r, i) => { if (r.date.endsWith("-01") && x(i) < W - 24)
     svg.append(el("text", {x: x(i), y: B + 20, "text-anchor": "middle"}, r.date.slice(0, 7))); });
   svg.append(el("path", {fill: "none", stroke: "var(--blue)", "stroke-width": 2, "stroke-linejoin": "round",
     d: rows.map((r, i) => `${i ? "L" : "M"}${x(i)} ${y(r.value)}`).join("")}));
@@ -330,7 +410,7 @@ function render(next) {
   document.title = T.page;
   document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = T[n.dataset.i18n]);
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  tiles(); runs(); steps(); board(); sales(salesKey); details();
+  tiles(); runs(); steps(); board(); sales(salesKey); business(); details();
 }
 
 document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
@@ -344,6 +424,10 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
   history.replaceState(null, "", url);
   render(b.dataset.lang);
 }));
+
+let resizing;
+addEventListener("resize", () => { clearTimeout(resizing);
+  resizing = setTimeout(() => { steps(); board(); sales(salesKey); }, 150); });
 
 // A link with ?lang= wins, then the visitor's last choice, then the browser language.
 let saved; try { saved = localStorage.getItem("lang"); } catch {}

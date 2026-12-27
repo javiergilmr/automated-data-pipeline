@@ -30,6 +30,22 @@ def daily_sales(pipeline: Pipeline) -> list[dict]:
                            "FROM gold.daily_sales GROUP BY 1 ORDER BY 1")
 
 
+def business(pipeline: Pipeline) -> dict:
+    """Headline indicators from the gold layer."""
+    [totals] = _rows(pipeline, """
+        SELECT CAST(sum(net_amount) AS DOUBLE) AS net_sales,
+               count(DISTINCT transaction_id) AS transactions,
+               CAST(sum(quantity) AS BIGINT) AS units
+        FROM silver.sales
+    """)
+    grouped = {
+        name: _rows(pipeline, f"SELECT {column} AS name, CAST(net_sales AS DOUBLE) AS value "
+                              f"FROM gold.sales_by_{column} ORDER BY value DESC, name")
+        for name, column in (("departments", "department"), ("segments", "segment"))
+    }
+    return {**totals, **grouped}
+
+
 def collect(generator: Generator, pipeline: Pipeline, steps: list[dict],
             sales_lost: list[dict]) -> dict:
     deliveries = _rows(pipeline, """
@@ -59,6 +75,7 @@ def collect(generator: Generator, pipeline: Pipeline, steps: list[dict],
         "deliveries": deliveries,
         "sales": {"lost": sales_lost, "restored": daily_sales(pipeline)},
         "history": history,
+        "business": business(pipeline),
         "fields": fields,
         "reconciliation": reconcile(generator, pipeline),
         "checks": run_checks(pipeline.con,
